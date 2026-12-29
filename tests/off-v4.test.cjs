@@ -1,0 +1,27 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/loadMembers\(\)\.then\(renderLogin\)\.catch\([^\n]*\);/,'');
+const els=new Map(),make=()=>({value:'',innerHTML:'',textContent:'',style:{},classList:{add(){},remove(){},contains(){return false},toggle(){}},addEventListener(){},appendChild(){},focus(){}});
+const document={getElementById(id){if(!els.has(id))els.set(id,make());return els.get(id)},querySelector(){return null},querySelectorAll(){return[]},createElement:make};
+let calls=[],responses=[];
+const ctx=vm.createContext({document,window:{addEventListener(){}},requestAnimationFrame:cb=>cb(),console,setTimeout:()=>0,localStorage:{getItem(){return null},removeItem(){}},confirm:()=>true,prompt:()=>'',fetch:async(url,opt)=>{calls.push({url,opt});let r=responses.shift();if(!r)throw Error('Missing mock response');return {ok:r.ok!==false,status:r.status||200,json:async()=>r.rows};}});
+vm.runInContext(js,ctx);const run=code=>vm.runInContext(code,ctx);
+run(`CUR='herve';TASKOWNER='all';toast=()=>{};renderCRM=()=>{};
+MEMBERS=[{id:'herve',prenom:'Hervé',emoji:'H'},{id:'ines',prenom:'Inès',emoji:'I'}];
+TASKS=[{id:'t1',name:'DLC',type:'rec',day:'0',freq:'hebdo',who:['herve','ines'],agenda:{priority:'haute',duration:30,slots:{'2027-01-04':{date:'2027-01-05',start:'14:00',end:'14:30'}}}},{id:'t2',name:'RDV',type:'exc',dateExc:'2027-01-05',who:['ines'],cat:'rdv',agenda:{slots:{'2027-01-05':{date:'2027-01-05',start:'10:00',end:'11:00'}}}},{id:'t3',name:'Administratif',type:'exc',dateExc:'2027-01-05',cat:'compta',who:['ines'],agenda:{duration:30,priority:'haute'}}];
+PROJS=[];PARTS=[];PUBS=[];TS={};VERSIONS.set('off_taches:t1',0);pickPlanDay(td());`);
+const get=code=>JSON.parse(run('JSON.stringify('+code+')'));
+(async()=>{
+let n=0;const test=async(name,fn)=>{await fn();n++;console.log('PASS',name)};
+await test('school holiday rules, normal Monday Tuesday and holidays',()=>{assert.equal(run("offDay('2027-01-04')"),true);assert.equal(run("offDay('2027-01-05')"),true);assert.equal(run("offDay('2027-02-15')"),false);assert.equal(run("offDay('2027-01-06')"),false);assert.equal(run("offDay('2027-09-06')"),true);});
+await test('moved recurrence appears exactly once at new date; later recurrences unchanged',()=>{assert.equal(run("taskOccurrences('2027-01-04',0,0,'all').filter(e=>e.id==='t1').length"),0);assert.equal(run("taskOccurrences('2027-01-05',1,0,'all').filter(e=>e.id==='t1').length"),1);assert.equal(run("taskOccurrences('2027-01-11',0,1,'all').filter(e=>e.id==='t1').length"),1);});
+await test('completion tracks original occurrence after moving',()=>{run("TS['t1_2027-01-04']=true");assert.equal(run("taskOccurrences('2027-01-05',1,0,'all').find(e=>e.id==='t1').done"),true);run("TS={};");});
+await test('shared scheduled task appears for both participants',()=>{for(const person of ['ines','herve'])assert.equal(run("taskOccurrences('2027-01-05',1,0,'"+person+"').filter(e=>e.id==='t1').length"),1);});
+await test('gaps avoid occupied blocks and lunch',()=>{const gaps=get("v4FreeGaps('2027-01-05',planEntries('2027-01-05',1,0,'ines').filter(hasTimes))");assert.deepEqual(gaps,[{start:'11:00',end:'12:30'},{start:'13:00',end:'14:00'},{start:'14:30',end:'16:00'}]);});
+await test('recommendation uses preferred morning and avoids overlap without saving',()=>{const n=calls.length;const proposal=get("findSuggestion(taskOccurrences('2027-01-05',1,0,'ines').find(e=>e.id==='t3'),'2027-01-05')");assert.deepEqual(proposal,{date:'2027-01-05',start:'11:00',end:'11:30',estimated:false});assert.equal(calls.length,n);});
+await test('reschedule modifies same task once and retains occurrence key',async()=>{run("openTaskDetail('t1','2027-01-04','2027-01-06','13:00','13:30')");responses.push({rows:[{id:'t1',off_version:1}]});await run('saveTaskSlot()');assert.equal(run("taskSlots(TASKS[0])['2027-01-04'].date"),'2027-01-06');assert.equal(run('TASKS.length'),3);assert.equal(JSON.parse(calls.at(-1).opt.body).agenda.slots['2027-01-04'].date,'2027-01-06');});
+await test('failed schedule save does not mutate canonical row',async()=>{run("openTaskDetail('t1','2027-01-04','2027-01-07','13:00','13:30')");responses.push({ok:false,status:500});await run('saveTaskSlot()');assert.equal(run("taskSlots(TASKS[0])['2027-01-04'].date"),'2027-01-06');});
+await test('unplan retains task and origin',async()=>{responses.push({rows:[{id:'t1',off_version:2}]});await run('removeTaskSlot()');assert.equal(run("taskOccurrences('2027-01-04',0,0,'all').filter(e=>e.id==='t1').length"),1);assert.equal(run('TASKS.length'),3);});
+await test('rendered day has real appointment and unplanned actions',()=>{const out=run("v4DayView({ds:'2027-01-05',d:new Date('2027-01-05T12:00:00'),entries:planEntries('2027-01-05',1,0,'all')})");assert.match(out,/RDV/);assert.match(out,/10:00/);assert.match(out,/Administratif/);assert.match(out,/Non réservé/);});
+await test('cover rejects unsafe protocol',()=>{assert.equal(run("safeCover('javascript:alert(1)')"),'');assert.ok(run("safeCover('https://example.test/cover.jpg')"));});
+console.log(n+' V4 tests passed');assert.equal(responses.length,0);
+})().catch(e=>{console.error(e);process.exit(1)});
