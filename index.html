@@ -339,6 +339,84 @@ button:focus-visible{outline:2px solid #2f6fed;outline-offset:2px}
 @media(max-width:390px){.plan-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-nav .wkbtn{padding:5px 7px}.plan-section-head h2{font-size:17px}.plan-hero .btn{padding:9px 12px}.plan-tabs .tab{font-size:11px;padding:8px 3px}.plan-panel{padding:11px}.plan-day span{font-size:9px}.plan-day strong{font-size:17px}}
 </style>
 
+<style id="off-v4-theme">
+:root{--bg:#f4f6f1;--s1:#fff;--s2:#f6f8f4;--s3:#e6eee5;--bd:#dde5dc;--bd2:#cddacf;--tx:#253b30;--t2:#6b7b70;--t3:#87968a;--ac:#315849;--ac2:#507b63;--font:'Inter',sans-serif;--font2:'Inter',sans-serif}
+html,body{background:#f4f6f1!important;color:var(--tx)!important}
+.bar,.nav{background:#fff!important;box-shadow:none!important;border-color:#e1e7df!important}
+.bar{padding:12px 20px;position:sticky;top:0}
+.bar-logo{font-size:19px;letter-spacing:-.7px;font-weight:800;color:#315849}
+.bar-logo span{color:#315849}.bar-user{font-size:12px;color:#77867b}
+.v4-menu-btn{border:0;background:#e9efe9;color:#315849;width:38px;height:38px;border-radius:12px;font-size:19px}
+#pg-home,#pg-tasks,#pg-team{max-width:1180px;width:100%;margin:auto;padding:clamp(16px,3vw,34px)}
+.pages{padding-bottom:85px}
+#sa .nav.v4-nav{left:0;right:0;width:100%;transform:none;border-radius:0;padding:5px max(8px,calc((100vw - 600px)/2)) env(safe-area-inset-bottom,5px);height:auto}
+.nav.v4-nav .ni{color:#718379;font-size:11px;gap:4px;padding:8px 4px;white-space:nowrap;letter-spacing:0}
+.nav.v4-nav .ni.on{color:#315849;font-weight:700}
+.nav.v4-nav .ni svg{width:26px;height:26px;padding:4px;box-sizing:content-box;border-radius:11px}
+.nav.v4-nav .ni.on svg{background:#e2eee3}
+.v4-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px}
+.v4-hero h1{font-size:clamp(26px,4vw,36px);line-height:1.13;letter-spacing:-1.3px;font-weight:800;color:#263e31}
+.v4-hero p{font-size:12px;color:#728176;text-transform:capitalize;margin-bottom:5px}
+.v4-owner{width:auto;max-width:48%;min-width:85px!important;padding:9px 23px 9px 10px!important;font-size:12px!important;font-weight:600;background:#fff!important;appearance:auto!important;color:#315849!important}
+.v4-week-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:5px}
+.v4-arrow,.v4-date-label{background:#fff;border:1px solid #e0e6df;border-radius:11px;color:#315849;padding:6px 13px;font-size:19px}
+.v4-date-label{font-size:12px;font-weight:600;background:none;border:0}
+.v4-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-bottom:23px}
+.v4-day{background:#fff;border:none;border-radius:12px;min-width:0;padding:9px 1px 5px;color:#78867a;display:grid;justify-items:center;gap:4px}
+.v4-day span{font-size:10px;font-weight:600}.v4-day strong{font-size:20px;line-height:1.1;color:#354b3c}.v4-day i{height:5px;width:5px;border-radius:50%;background:transparent}
+.v4-day.off{outline:1px solid #d5e0d1}.v4-day i.has{background:#8da896}.v4-day.active{background:#315849;color:#e6eee4;outline:none}.v4-day.active strong{color:#fff}.v4-day.active i.has{background:#d9e8d9}
+.v4-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;gap:22px}
+.v4-main,.v4-aside{display:grid;gap:19px;min-width:0}
+.v4-section{min-width:0}
+.v4-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.v4-section-title h2{font-size:17px;font-weight:750;letter-spacing:-.25px}.v4-section-title h2 small{font-size:12px;color:#7a8a7f;font-weight:500;margin-left:4px}
+.v4-link{border:0;background:none;color:#315849;font-weight:650;font-size:12px;padding:6px 0;white-space:normal;text-align:left}
+.v4-day-rule{font-size:11px;line-height:1.55;color:#718174;margin:0 0 11px;background:#e9eee5;padding:9px 12px;border-radius:10px}
+.v4-empty{padding:15px 12px;border-radius:12px;background:#fff;color:#819084;font-size:13px}
+.v4-event{display:flex;align-items:stretch;gap:10px;margin-bottom:7px;min-width:0}
+.v4-time{width:42px;flex-shrink:0;display:grid;align-content:center;gap:3px;color:#40523e}
+.v4-time b{font-size:13px}.v4-time small{font-size:11px;color:#829084}
+.v4-event-card{flex:1;min-width:0;display:flex;align-items:center;border:1px solid #e4e9e1;background:#fff;border-radius:13px;padding:9px 10px;gap:7px}
+.v4-event.timed .v4-event-card{background:var(--event-bg);border-color:transparent;border-left:3px solid var(--event-color)}
+.v4-event-open{border:0;background:none;color:#263d30;text-align:left;display:flex;align-items:center;min-width:0;gap:10px;flex:1;padding:2px 0}
+.v4-event-icon{display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;border-radius:10px;background:var(--event-bg);font-size:19px;color:var(--event-color)}
+.v4-event.timed .v4-event-icon{background:rgba(255,255,255,.55)}
+.v4-event-text{min-width:0;display:grid;gap:4px}.v4-event-text strong{font-size:13px;overflow-wrap:anywhere;line-height:1.35}
+.v4-event-text small{color:#697a6d;font-size:10px;line-height:1.35;overflow-wrap:anywhere}.v4-event-text .v4-priority{color:#a75342;font-weight:700}
+.v4-check{background:transparent;border:1.6px solid #9aab9e;width:23px;height:23px;border-radius:50%;color:#fff;flex-shrink:0;font-size:13px;font-weight:700}
+.v4-check.checked{background:#5b8c6b;border-color:#5b8c6b}.v4-event.completed .v4-event-text strong{text-decoration:line-through;color:#7c8b7f}
+.v4-chevron{background:none;border:0;color:#7c8b7e;font-size:19px;flex-shrink:0}
+.v4-gap{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px dashed #cbd9ca;background:#f8faf6;color:#788b7d;padding:11px 12px;border-radius:12px;font-size:12px;text-align:left}.v4-gap small{color:#315849;white-space:nowrap;font-size:11px;font-weight:600}.v4-pause{display:flex;align-items:center;justify-content:space-between;color:#869286;font-size:11px;margin:6px 0 10px;gap:10px}
+.v4-pause span{flex:1;text-align:center;border-top:1px dashed #d1dcd0;padding-top:5px}
+.v4-suggest{background:#e3ede3;border-radius:13px;overflow:hidden;border:1px solid #dbe7db; color:#315849}
+.v4-suggest-toggle{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;padding:12px;color:#315849}
+.v4-suggest-toggle>span:first-child{font-size:22px}.v4-suggest-toggle>span:nth-child(2){flex:1;display:grid;gap:3px}.v4-suggest-toggle b{font-size:13px}.v4-suggest-toggle small{font-size:11px;color:#6b826e}
+.v4-suggest-body{border-top:1px solid #cbdbcc;padding:12px;font-size:13px}.v4-suggest-body p{margin:5px 0 10px;color:#607762}
+.v4-project{width:100%;display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #e3e9e1;border-radius:14px;padding:12px;margin-bottom:8px;text-align:left;color:#263e31}
+.v4-thumb{position:relative;display:grid;place-items:center;width:49px;height:49px;border-radius:12px;flex-shrink:0;font-size:23px;overflow:hidden}.v4-thumb img{position:absolute;width:100%;height:100%;object-fit:cover;z-index:1}
+.v4-project-body{display:grid;min-width:0;flex:1;gap:7px}.v4-project-title{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;font-size:13px}.v4-project-title b{overflow-wrap:anywhere}.v4-project-title strong{font-size:13px;white-space:nowrap}
+.v4-project-body small{font-size:11px;color:#79877a;overflow-wrap:anywhere;line-height:1.4}
+.v4-progress{display:block;height:5px;border-radius:20px;background:#e4eae3;overflow:hidden}.v4-progress i{height:100%;display:block;border-radius:20px}
+.v4-secondary{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px;border:1px solid #dce5d9;border-radius:12px;background:#fff;color:#506c57;padding:12px;font-size:13px;text-align:left;font-weight:600}
+.v4-week-row{background:#fff;border:1px solid #e2e8e0;border-radius:12px;padding:11px;display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:6px;color:#465c49;text-align:left;gap:5px}
+.v4-week-row span:first-child{display:grid;gap:5px}.v4-week-row b{font-size:13px}.v4-week-row small,.v4-week-row span:last-child{font-size:11px;color:#718477}
+.v4-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.v4-team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin-bottom:15px}
+.v4-person{padding:15px;background:#fff;border:1px solid #e1e8df;border-radius:15px;display:grid;gap:13px}
+.v4-person-head{display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;color:#315849}.v4-person-head>span:nth-child(2){flex:1;display:grid;gap:4px}.v4-person-head small{color:#798879;font-size:11px}.v4-avatar{width:38px;height:38px;border-radius:12px;background:#e6eee5;display:grid;place-items:center;font-size:21px}
+.v4-person-cap{display:flex;justify-content:space-between;gap:5px;font-size:12px}.v4-person-cap small{font-size:10px;color:#7b887e}
+.v4-team-days{display:flex;gap:8px;flex-wrap:wrap}.v4-team-day{flex:1;display:grid;gap:5px;padding:9px;background:#edf2eb;color:#315849;border:0;border-radius:10px;text-align:left;font-size:12px;min-width:80px}.v4-team-day small{font-size:10px;color:#748577}
+.v4-note{font-size:11px;color:#788a7b;margin:10px 0 14px;line-height:1.5}
+.v4-menu-list{display:grid;gap:8px}.v4-menu-list button{text-align:left;display:flex;justify-content:space-between;padding:14px;border:1px solid #dce5db;border-radius:12px;color:#315849;background:#fff;font-size:14px}
+.v4-alert{background:#f9e9d8;padding:12px;border-radius:12px;color:#8c6339;display:grid;gap:4px}
+.v4-navbuttons{display:flex;gap:5px}
+#mo-v4-rules .card p{font-size:13px;line-height:1.55;margin-top:8px}
+.btn-p{background:#315849!important;color:#fff!important;box-shadow:none!important}.btn-g{background:#f5f8f3!important;color:#315849!important}
+.tab.on,.chip.on,.who-btn.on{background:#e1ede1!important;color:#315849!important;border-color:#a6bcaa!important}
+#pg-tasks .pcard{box-shadow:none!important;border-radius:14px!important}.plan-progress>span{background:#78a18a}
+@media(max-width:760px){.v4-layout{grid-template-columns:1fr;gap:22px}.v4-main,.v4-aside{gap:17px}.v4-hero h1{font-size:28px}.v4-week{gap:4px;margin-bottom:19px}.v4-day strong{font-size:18px}.v4-day{padding:8px 0 5px}.v4-day span{font-size:9px}.v4-event-text strong{font-size:13px}.v4-event-card{padding:8px}.v4-time{width:36px}.v4-time b{font-size:12px}.v4-event{gap:7px}.v4-section-title h2{font-size:16px}.v4-hero{margin:3px 0 14px}.v4-project{padding:10px}}
+</style>
+
 </head>
 <body>
 
@@ -365,10 +443,10 @@ button:focus-visible{outline:2px solid #2f6fed;outline-offset:2px}
 <!-- APP -->
 <div id="sa">
   <div class="bar">
-    <div class="bar-logo">🌿 Jungle <span>OFF</span></div>
+    <div class="bar-logo">🌿 Jungle <span>OFF.</span></div>
     <div class="bar-right">
       <div class="bar-user" id="tu"></div>
-      <button class="bar-quit" onclick="doLogout()" title="Déconnexion">⏻</button>
+      <button class="v4-menu-btn" onclick="v4Menu()" aria-label="Menu">☰</button>
     </div>
   </div>
   <div class="pages">
@@ -378,25 +456,23 @@ button:focus-visible{outline:2px solid #2f6fed;outline-offset:2px}
     <div class="page" id="pg-com"></div>
     <div class="page" id="pg-team"></div>
   </div>
-  <nav class="nav">
-    <button class="ni on" onclick="goPg('home',this)">
-      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Accueil
-    </button>
-    <button class="ni" onclick="goPg('tasks',this)">
-      <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Organisation
-    </button>
-    <button class="ni" onclick="goPg('crm',this)">
-      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>CRM
-    </button>
-    <button class="ni" onclick="goPg('com',this)">
-      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Com
-    </button>
-    <button class="ni" onclick="goPg('team',this)">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Équipe
-    </button>
+  <nav class="nav v4-nav">
+    <button class="ni on" data-page="home" onclick="v4Nav('home')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M9 22V12h6v10"/></svg>Aujourd'hui</button>
+    <button class="ni" data-page="planning" onclick="v4Nav('planning')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Planning</button>
+    <button class="ni" data-page="projects" onclick="v4Nav('projects')"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Projets</button>
+    <button class="ni" data-page="teamview" onclick="v4Nav('teamview')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0112 0v2m1-15a3 3 0 010 6m2 3a5 5 0 013 5v1"/></svg>Équipe</button>
   </nav>
 </div>
 
+<!-- V4 MENU ET DÉTAIL DE TÂCHE -->
+<div class="mo" id="mo-v4-menu"><div class="mbox"><div class="mhd"><div class="mtitle">Menu</div><button class="mcls" onclick="cm('mo-v4-menu')">×</button></div><div class="mbdy v4-menu-list">
+<button onclick="v4MenuGo('crm')">CRM et démarchage <span>›</span></button><button onclick="v4MenuGo('com')">Communication <span>›</span></button><button onclick="v4MenuGo('tasks')">Toutes les tâches et routines <span>›</span></button><button onclick="cm('mo-v4-menu');om('mo-v4-rules')">Règles d’organisation <span>›</span></button><button onclick="cm('mo-v4-menu');v4Refresh()">Actualiser les données <span>↻</span></button><button onclick="cm('mo-v4-menu');doLogout()">Déconnexion <span>›</span></button></div></div></div>
+<div class="mo" id="mo-v4-rules"><div class="mbox"><div class="mhd"><div class="mtitle">Notre organisation OFF</div><button class="mcls" onclick="cm('mo-v4-rules')">×</button></div><div class="mbdy"><div class="card"><b>Lundi et mardi, hors vacances scolaires (zone A)</b><p>10h00–12h30 : administratif, commercial et développement.</p><p>13h00–16h00 : opérationnel, préparations, entretien et rendez-vous.</p><p>11 heures OFF théoriques par personne. Les plages restent modifiables selon vos besoins.</p></div><div class="card"><b>Les conseils sont facultatifs</b><p>Les rendez-vous et horaires existants sont pris en compte. Un créneau peut être déplacé ou créé en dehors des plages types. Aucune suggestion n’est enregistrée sans validation.</p></div><div class="card"><b>Responsabilités</b><p>Hervé : finances, technique et développement.</p><p>Constance : administratif, RH et événements.</p><p>Inès : commercial, partenariats et préparation des anniversaires (secondaire).</p><p>Anniversaires à domicile : Inès et Constance.</p></div><p class="v4-note">Calendrier scolaire officiel 2026–2028 (zone A). Règles documentées dans le dépôt GitHub.</p></div></div></div>
+<div class="mo" id="mo-task-detail"><div class="mbox"><div class="mhd"><div class="mtitle">Détail de l’action</div><button class="mcls" onclick="cm('mo-task-detail')">×</button></div><div class="mbdy">
+<div class="slot-context"><strong id="td-title"></strong><p id="td-people"></p><p id="td-note"></p></div>
+<div class="fi"><label>Date de travail</label><input id="td-date" type="date"></div><div class="fr"><div><label>Début</label><input id="td-start" type="time"></div><div><label>Fin</label><input id="td-end" type="time"></div></div>
+<div class="v4-toolbar"><button class="btn btn-g btn-sm" id="td-edit">Modifier la tâche</button><button class="btn btn-g btn-sm" id="td-remove" onclick="removeTaskSlot()">Retirer l’horaire</button><button class="btn btn-g btn-sm" id="td-done">Terminer</button></div>
+</div><div class="mft"><button class="btn btn-g" onclick="cm('mo-task-detail')">Fermer</button><button class="btn btn-p" onclick="saveTaskSlot()">Enregistrer le créneau</button></div></div></div>
 <!-- MODAL CRÉNEAU -->
 <div class="mo" id="mo-slot"><div class="mbox"><div class="mhdrag"></div>
 <div class="mhd"><div class="mtitle">Planifier une mission</div><button class="mcls" onclick="cm('mo-slot')">×</button></div>
@@ -428,8 +504,10 @@ button:focus-visible{outline:2px solid #2f6fed;outline-offset:2px}
           <div><label>Fréquence</label><select id="t-freq"><option value="hebdo">Chaque semaine</option><option value="bi">1 semaine / 2</option><option value="m1">1re sem. du mois</option><option value="m2">2e sem. du mois</option><option value="m3">3e sem. du mois</option><option value="m4">4e sem. du mois</option></select></div>
         </div>
       </div>
-      <div id="t-exc" style="display:none"><div class="fi"><label>Date *</label><input type="date" id="t-date"></div></div>
-      <div class="fr"><div><label>Catégorie</label><select id="t-cat"><option value="rh">RH</option><option value="com">Com</option><option value="compta">Compta</option><option value="bat">Bâtiment</option><option value="dem">Démarchage</option><option value="autre">Autre</option></select></div><div><label>Note</label><input type="text" id="t-note" placeholder="Optionnel"></div></div>
+      <div id="t-exc" style="display:none"><div class="fi"><label>Date *</label><input type="date" id="t-date"></div><div class="fr"><div><label>Début (optionnel)</label><input type="time" id="t-start"></div><div><label>Fin (optionnel)</label><input type="time" id="t-end"></div></div></div>
+      <div class="fr"><div><label>Priorité</label><select id="t-priority"><option value="normale">Normale</option><option value="haute">Haute</option><option value="critique">Urgente</option><option value="basse">Basse</option></select></div><div><label>Durée estimée (min)</label><input type="number" min="5" max="480" step="5" id="t-duration" placeholder="À définir"></div></div>
+      <div class="fi"><label>Plage préférée</label><select id="t-period"><option value="">Automatique par catégorie</option><option value="morning">Matin</option><option value="afternoon">Après-midi</option></select></div>
+      <div class="fr"><div><label>Catégorie</label><select id="t-cat"><option value="rh">RH</option><option value="com">Com</option><option value="compta">Compta</option><option value="bat">Bâtiment</option><option value="dem">Démarchage</option><option value="anniv">Anniversaires</option><option value="rdv">Rendez-vous</option><option value="autre">Autre</option></select></div><div><label>Note</label><input type="text" id="t-note" placeholder="Optionnel"></div></div>
     </div>
     <div class="mft"><button class="btn btn-g" onclick="cm('mo-task')">Annuler</button><button class="btn btn-p" onclick="saveTask()">Enregistrer</button></div>
   </div>
@@ -444,7 +522,7 @@ button:focus-visible{outline:2px solid #2f6fed;outline-offset:2px}
       <div class="fr"><div><label>Assigné à</label><select id="p-who"></select></div><div><label>Priorité</label><select id="p-prio"><option value="critique">🔴 Critique</option><option value="haute">🟠 Haute</option><option value="normale" selected>🟡 Normale</option><option value="basse">🟢 Basse</option></select></div></div>
       <div class="fr"><div><label>Catégorie</label><select id="p-cat"><option value="dem">Démarchage</option><option value="com">Com</option><option value="rh">RH</option><option value="bat">Bâtiment</option><option value="dev">Dev</option><option value="autre">Autre</option></select></div><div><label>Échéance</label><input type="date" id="p-dl"></div></div>
       <div class="fr"><div><label>Budget €</label><input type="number" id="p-bgt" placeholder="0"></div><div><label>Heures est.</label><input type="number" id="p-hrs" placeholder="0"></div></div>
-      <div class="fi"><label>Missions</label>
+      <div class="fi"><label>Photo du projet (lien HTTPS facultatif)</label><input type="url" id="p-cover" placeholder="https://…"></div><div class="fi"><label>Missions</label>
         <div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn btn-g btn-sm" style="flex:1" onclick="addM('simple')">✅ Simple</button><button class="btn btn-g btn-sm" style="flex:1" onclick="addM('crm')">📞 CRM</button></div>
         <div id="mlist"></div>
       </div>
@@ -714,10 +792,10 @@ function dbMember(m){
 
 function dbTask(t){
   const w=Array.isArray(t.who)?JSON.stringify(t.who):(t.who||'herve');
-  return sSave('off_taches',{id:t.id,name:t.name,who:w,day:t.day||'',freq:t.freq||'hebdo',cat:t.cat||'autre',note:t.note||'',type:t.type||'rec',date_exc:t.dateExc||null,week_ref:t.weekRef||0});
+  return sSave('off_taches',{id:t.id,name:t.name,who:w,day:t.day||'',freq:t.freq||'hebdo',cat:t.cat||'autre',note:t.note||'',type:t.type||'rec',date_exc:t.dateExc||null,week_ref:t.weekRef||0,agenda:configFor(t)});
 }
 function dbProj(p){
-  return sSave('off_projets',{id:p.id,name:p.name,who:p.who||'herve',cat:p.cat||'autre',priority:p.priority||'normale',deadline:p.deadline||null,budget:p.budget||0,heures_est:p.hEst||0,heures_real:p.hReal||0,missions:p.missions||[],depenses:p.depenses||[]});
+  return sSave('off_projets',{id:p.id,name:p.name,who:p.who||'herve',cat:p.cat||'autre',priority:p.priority||'normale',deadline:p.deadline||null,budget:p.budget||0,heures_est:p.hEst||0,heures_real:p.hReal||0,missions:p.missions||[],depenses:p.depenses||[],cover_url:p.cover_url||null});
 }
 function dbPart(p){
   return sSave('off_partenaires',{id:p.id,name:p.name,cat:p.cat||'',ville:p.ville||'',pipeline:p.pipeline||'prospect',contact:p.contact||'',tel:p.tel||'',email:p.email||'',notes:p.notes||'',lastcontact:p.lastcontact||null,nextcontact:p.nextcontact||null,resp:p.resp||'herve',crm_projects:p.crmProjects||[],interactions:p.interactions||[]});
@@ -742,12 +820,12 @@ async function doLogin(){
   if(!CUR){g('lerr').textContent='Sélectionne un membre';return;}
   const m=MEMBERS.find(x=>x.id===CUR);
   if(!m||m.pin!==g('pin').value){g('lerr').textContent='PIN incorrect';return;}
-  TASKOWNER=CUR;
+  TASKOWNER=CUR;WK=0;PLAN_DAY=td();V4_PAGE='home';
   g('lerr').textContent='Chargement…';
   try{
     await loadAll();
     g('sl').style.display='none';g('sa').style.display='flex';g('tu').textContent=m.emoji+' '+m.prenom;
-    renderLogin();renderHome();renderTasks();renderCRM();renderCom();renderTeam();
+    renderLogin();renderHome();renderTasks();renderCRM();renderCom();renderTeam();v4Nav('home');
   }catch(e){g('lerr').textContent='Chargement impossible : '+e.message+' — réessaie.';}
 }
 g('pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
@@ -823,7 +901,7 @@ const sortProjects=(a,b)=>prRank(a)-prRank(b)||(a.deadline||'9999').localeCompar
 const nextMission=p=>(p.missions||[]).find(m=>!mDone(m));
 function planEntries(ds,di,wn,owner=TASKOWNER){
   const entries=[];
-  TASKS.filter(t=>tVis(t,di,ds,wn)&&(owner==='all'||taskAssignedTo(t,owner))).forEach(t=>entries.push({kind:t.type==='rec'?'routine':'task',id:t.id,title:t.name,done:!!TS[t.id+'_'+ds],people:taskPeople(t),task:t,date:ds}));
+  entries.push(...taskOccurrences(ds,di,wn,owner));
   for(const p of PROJS){
     for(const m of p.missions||[]){
       if(!missionVisible(p,m,owner))continue;
@@ -849,12 +927,12 @@ function selectedPlanDay(week){
   if(!week.some(x=>x.ds===PLAN_DAY))PLAN_DAY=week.some(x=>x.ds===td())?td():week[0].ds;
   return week.find(x=>x.ds===PLAN_DAY);
 }
-function refreshPlanning(){renderHome();renderTasks();}
+function refreshPlanning(){renderHome();renderTasks();if(V4_PAGE==='teamview')renderTeam();}
 function movePlanWeek(delta){WK+=delta;PLAN_DAY='';refreshPlanning();}
 function goToday(){WK=0;PLAN_DAY=td();refreshPlanning();}
-function pickPlanDay(ds){PLAN_DAY=ds;refreshPlanning();}
-function navTo(name){const b=[...document.querySelectorAll('.ni')].find(x=>x.getAttribute('onclick')?.includes("'"+name+"'"));if(b)goPg(name,b);}
-function openPlanning(tab='sem'){TTAB=tab;renderTasks();navTo('tasks');}
+function pickPlanDay(ds){PLAN_DAY=ds;V4_ALL_UNPLANNED=false;V4_SUGGEST=false;refreshPlanning();}
+function navTo(name){v4Nav(name==='tasks'?'planning':name);}
+function openPlanning(tab='sem'){v4Nav(tab==='proj'?'projects':tab==='list'?'tasks':tab==='emp'?'teamview':'planning');}
 function focusProject(pid,mid){
   const p=PROJS.find(x=>x.id===pid);if(!p)return;
   if(!projVisibleForFilter(p))TASKOWNER='all';
@@ -865,8 +943,8 @@ function planRow(e){
   const {kind,title,done,people,p,m,s,task,date}=e;
   const meta=memberNames(people);
   const label={routine:'Routine',task:'Tâche',slot:'Créneau de travail',mission:'Échéance mission',deadline:'Échéance projet',pub:'Communication'}[kind];
-  const check=kind==='slot'?'<button class="plan-check '+(done?'checked':'')+'" '+(mDone(m)?'disabled ':'')+'aria-label="'+(done?'Rouvrir créneau':'Terminer créneau')+'" onclick="toggleWorkSlot('+arg(p.id)+','+arg(m.id)+','+arg(s.id)+')">'+(done?'✓':'')+'</button>':task?'<button class="plan-check '+(done?'checked':'')+'" aria-label="'+(done?'Rouvrir':'Terminer')+'" onclick="togT('+arg(task.id)+','+arg(date)+')">'+(done?'✓':'')+'</button>':m?'<button class="plan-check '+(done?'checked':'')+'" aria-label="'+(done?'Rouvrir mission':'Terminer mission')+'" onclick="'+(done?'reopenM':'compM')+'('+arg(p.id)+','+arg(m.id)+')">'+(done?'✓':'')+'</button>':'<span class="plan-dot '+kind+'"></span>';
-  const open=task?'openEditTask('+arg(task.id)+')':p?'focusProject('+arg(p.id)+(m?','+arg(m.id):'')+')':'openEditPub('+arg(e.pub.id)+')';
+  const check=kind==='slot'?'<button class="plan-check '+(done?'checked':'')+'" '+(mDone(m)?'disabled ':'')+'aria-label="'+(done?'Rouvrir créneau':'Terminer créneau')+'" onclick="toggleWorkSlot('+arg(p.id)+','+arg(m.id)+','+arg(s.id)+')">'+(done?'✓':'')+'</button>':task?'<button class="plan-check '+(done?'checked':'')+'" aria-label="'+(done?'Rouvrir':'Terminer')+'" onclick="togT('+arg(task.id)+','+arg(e.occ||date)+')">'+(done?'✓':'')+'</button>':m?'<button class="plan-check '+(done?'checked':'')+'" aria-label="'+(done?'Rouvrir mission':'Terminer mission')+'" onclick="'+(done?'reopenM':'compM')+'('+arg(p.id)+','+arg(m.id)+')">'+(done?'✓':'')+'</button>':'<span class="plan-dot '+kind+'"></span>';
+  const open=task?'openTaskDetail('+arg(task.id)+','+arg(e.occ||date)+')':p?'focusProject('+arg(p.id)+(m?','+arg(m.id):'')+')':'openEditPub('+arg(e.pub.id)+')';
   const times=s?(s.start&&s.end?' · '+esc(s.start)+'–'+esc(s.end):' · horaire à définir'):'';
   return '<div class="plan-row '+kind+(done?' is-done':'')+'">'+check+'<button class="plan-row-main" onclick="'+open+'"><span class="plan-kind">'+label+times+'</span><span class="plan-row-title">'+esc(title)+'</span><span class="plan-meta">'+[m?esc(p.name):'',meta,task?.note?esc(task.note):'',m?.mstatus==='bloque'?'Bloquée':'',kind==='slot'&&m?.targetDate===date?'Échéance mission ce jour':'',date<td()?dateLabel(date):'',s?.note?esc(s.note):''].filter(Boolean).join(' · ')+'</span></button>'+(s?'<button class="plan-icon" title="Modifier ce créneau" aria-label="Modifier ce créneau" onclick="openWorkSlot('+arg(p.id)+','+arg(m.id)+','+arg(s.id)+')">✎</button>':'<button class="plan-icon" aria-label="Ouvrir" onclick="'+open+'">›</button>')+'</div>';
 }
@@ -884,28 +962,13 @@ function projectSummary(p){
   return '<div class="plan-project"><button class="plan-project-main" onclick="focusProject('+arg(p.id)+(n?','+arg(n.id):'')+')"><span class="plan-project-top"><span class="plan-project-title">'+esc(p.name)+'</span><span class="plan-priority '+esc(p.priority||'normale')+'">'+esc(p.priority||'normale')+'</span></span><span class="plan-meta">'+memberNames(people)+(p.deadline?' · <span class="'+(overdue?'plan-warning':'')+'">Échéance '+dateLabel(p.deadline)+'</span>':'')+'</span><span class="plan-progress-wrap"><span class="plan-progress"><span style="width:'+(ms.length?Math.round(dn/ms.length*100):0)+'%"></span></span><span>'+dn+'/'+ms.length+'</span></span><span class="plan-next">'+(n?'<b>Prochaine étape</b> · '+esc(n.text):'Aucune étape définie')+'</span>'+(blocked?'<span class="plan-warning">'+blocked+' mission(s) bloquée(s)</span>':'')+(upcoming?'<span class="plan-meta">Créneau : '+dateLabel(upcoming.date)+'</span>':nextDate?'<span class="plan-meta '+(n.targetDate<td()?'plan-warning':'')+'">Échéance étape : '+nextDate+'</span>':'<span class="plan-meta">Étape à planifier</span>')+'</button>'+(n?'<button class="plan-link" onclick="openWorkSlot('+arg(p.id)+','+arg(n.id)+')">+ Planifier une étape</button>':'')+'</div>';
 }
 function backlogPanel(){
-  const now=td(),older=TASKS.filter(t=>t.type==='exc'&&t.dateExc&&t.dateExc<now&&!TS[t.id+'_'+t.dateExc]&&(TASKOWNER==='all'||taskAssignedTo(t,TASKOWNER))).sort((a,b)=>b.dateExc.localeCompare(a.dateExc));
+  const now=td(),older=TASKS.filter(t=>t.type==='exc'&&t.dateExc&&(taskSlots(t)[t.dateExc]?.date||t.dateExc)<now&&!TS[t.id+'_'+t.dateExc]&&(TASKOWNER==='all'||taskAssignedTo(t,TASKOWNER))).sort((a,b)=>b.dateExc.localeCompare(a.dateExc));
   const overdue=PROJS.filter(p=>projVisibleForFilter(p)).flatMap(p=>(p.missions||[]).filter(m=>missionVisible(p,m)&&!mDone(m)&&m.targetDate&&m.targetDate<now).map(m=>({p,m})));
   const pastSlots=PROJS.flatMap(p=>(p.missions||[]).filter(m=>!mDone(m)).flatMap(m=>slots(m).filter(s=>!s.done&&s.date<now&&(TASKOWNER==='all'||(s.people||[p.who]).includes(TASKOWNER))).map(s=>({p,m,s}))));
   return '<section class="plan-panel plan-backlog"><div class="plan-section-head"><div><h2>À revoir</h2><p>Anciennes échéances non clôturées, sans présumer qu’elles sont en retard.</p></div><button class="btn btn-g btn-sm" onclick="PLAN_BACKLOG=!PLAN_BACKLOG;refreshPlanning()">'+(PLAN_BACKLOG?'Réduire':'Voir')+' '+(older.length+overdue.length+pastSlots.length)+'</button></div>'+(PLAN_BACKLOG?(older.map(t=>planRow({kind:'task',title:t.name,task:t,date:t.dateExc,people:taskPeople(t),done:false})).join('')+overdue.map(({p,m})=>planRow({kind:'mission',title:m.text,p,m,date:m.targetDate,people:missionPeople(p,m),done:false})).join('')+pastSlots.map(({p,m,s})=>planRow({kind:'slot',title:m.text,p,m,s,date:s.date,people:s.people||[p.who],done:false})).join('')||'<div class="plan-empty">Rien à revoir.</div>'):'')+'</section>';
 }
-function renderHome(){
-  const el=g('pg-home');if(!el)return;
-  const week=planWeek(),projects=PROJS.filter(p=>projVisibleForFilter(p)&&projectActive(p)).sort(sortProjects);
-  const entries=week.flatMap(x=>x.entries),open=entries.filter(e=>!e.done&&['task','routine','slot','mission'].includes(e.kind)).length;
-  const blocked=projects.flatMap(p=>p.missions||[]).filter(m=>!mDone(m)&&m.mstatus==='bloque').length;
-  const pr=PARTS.filter(p=>due(p)).length;
-  const help=PROJS.flatMap(p=>(p.missions||[]).filter(m=>!mDone(m)&&m.mstatus==='bloque'&&(m.helpNeededFrom||m.blocker)===CUR).map(m=>({p,m})));
-  const helpHTML=help.length?'<div class="alertbox"><b>Besoin de toi</b>'+help.map(({p,m})=>'<div><button class="plan-link" onclick="focusProject('+arg(p.id)+','+arg(m.id)+')">'+esc(p.name)+' · '+esc(m.text)+'</button><p class="plan-meta">'+esc(m.helpNote||m.note||'')+'</p></div>').join('')+'</div>':'';
-  const mobileJump=projects.length?'<div class="plan-mobile-focus"><button class="btn btn-g wf" onclick="g(\'home-projects\').scrollIntoView({behavior:\'smooth\'})">Projets en cours · '+projects.length+' ↓</button></div>':'';
-  el.innerHTML='<header class="plan-hero"><div><p class="plan-eyebrow">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</p><h1>Bonjour '+esc(MEMBERS.find(x=>x.id===CUR)?.prenom||'')+'</h1><p>Voici votre planning et vos projets en cours.</p></div><button class="btn btn-p" onclick="openTaskDate(td())">+ Tâche</button></header>'+renderOwnerChips()+'<div class="plan-metrics"><button onclick="openPlanning()"><strong>'+open+'</strong><span>Actions cette semaine</span></button><button onclick="PROJ_SCOPE=\'active\';openPlanning(\'proj\')"><strong>'+projects.length+'</strong><span>Projets actifs</span></button><button onclick="PROJ_SCOPE=\'blocked\';openPlanning(\'proj\')"><strong class="plan-warning">'+blocked+'</strong><span>Missions bloquées</span></button><button onclick="navTo(\'crm\')"><strong>'+pr+'</strong><span>Relances CRM</span></button></div>'+helpHTML+mobileJump+'<div class="plan-layout"><div class="plan-column">'+planCalendar()+backlogPanel()+'</div><section class="plan-panel" id="home-projects"><div class="plan-section-head"><div><h2>Projets en cours</h2><p>Avancement et prochaine étape</p></div><button class="btn btn-g btn-sm" onclick="PROJ_SCOPE=\'active\';openPlanning(\'proj\')">Tous les projets</button></div><div class="plan-projects">'+(projects.length?projects.map(projectSummary).join(''):'<div class="plan-empty">Aucun projet actif pour cette sélection.</div>')+'</div></section></div>';
-}
-function renderTasks(){
-  const el=g('pg-tasks');if(!el)return;
-  el.innerHTML='<header class="plan-hero"><div><h1>Organisation</h1><p>Planning, projets et répartition de l’équipe</p></div><button class="btn btn-p" onclick="'+(TTAB==='proj'?'openAddProj()':'openAddTask()')+'">+ '+(TTAB==='proj'?'Projet':'Tâche')+'</button></header>'+renderOwnerChips()+'<div class="tabs plan-tabs">'+[['sem','Planning'],['proj','Projets'],['list','Tâches'],['emp','Vue équipe']].map(([k,l])=>'<button class="tab'+(TTAB===k?' on':'')+'" onclick="TTAB='+arg(k)+';renderTasks()">'+l+'</button>').join('')+'</div><div id="tc"></div>';
-  const c=g('tc');
-  if(TTAB==='sem')renderSem(c);else if(TTAB==='proj')renderProjs(c);else if(TTAB==='emp')renderByEmployee(c);else renderList(c);
-}
+function renderHome(){v4Home();}
+function renderTasks(){v4TaskPage();}
 function renderSem(c){c.innerHTML=planCalendar()+backlogPanel();}
 function renderByEmployee(c){
   const week=planWeek('all'),people=TASKOWNER==='all'?MEMBERS:MEMBERS.filter(m=>m.id===TASKOWNER);
@@ -934,6 +997,7 @@ async function saveWorkSlot(){
   if(!!start!==!!end||start&&timeMinutes(end)<=timeMinutes(start)){toast('Vérifier les horaires de début et de fin');return;}
   const existing=PROJS.find(p=>p.id===ctx.pid)?.missions.find(m=>m.id===ctx.mid);
   const old=slots(existing||{}).find(s=>s.id===ctx.sid);
+  if(start){const hits=overlapFor(date,start,end,ctx.people,e=>e.kind==='slot'&&e.p.id===ctx.pid&&e.m.id===ctx.mid&&e.s.id===ctx.sid);if(hits.length&&!confirm('Chevauchement : '+hits.map(e=>e.title).join(', ')+' — maintenir ?'))return;}
   const s={...old,id:ctx.sid,date,start,end,note,people:ctx.people.slice()};
   if(!await editMission(ctx.pid,ctx.mid,m=>{if(slots(m).some(x=>x.id!==s.id&&x.date===date&&x.start===start&&x.end===end)){toast('Un créneau identique existe déjà');return false;}m.workSlots=[...slots(m).filter(x=>x.id!==s.id),s];}))return;
   cm('mo-slot');PLAN_SLOT=null;toast('✅ Créneau enregistré');
@@ -999,7 +1063,7 @@ function setTtype(v){
 function openAddTask(){
   delete DRAFT_IDS.task;
   g('mt-ttl').textContent='Nouvelle tâche';g('t-id').value='';
-  g('t-name').value='';g('t-note').value='';
+  g('t-name').value='';g('t-note').value='';g('t-start').value='';g('t-end').value='';g('t-priority').value='normale';g('t-duration').value='';g('t-period').value='';
   g('t-day').value='0';g('t-freq').value='hebdo';g('t-cat').value='autre';
   g('t-date').value=td();buildWho([TASKOWNER!=='all'?TASKOWNER:CUR]);setTtype('rec');om('mo-task');
 }
@@ -1007,7 +1071,7 @@ function openTaskDate(ds){openAddTask();setTtype('exc');g('t-date').value=ds;}
 function openEditTask(id){
   const t=TASKS.find(x=>x.id===id);if(!t)return;
   g('mt-ttl').textContent='Modifier tâche';g('t-id').value=id;
-  g('t-name').value=t.name;g('t-note').value=t.note||'';g('t-cat').value=t.cat||'autre';
+  g('t-name').value=t.name;g('t-note').value=t.note||'';g('t-cat').value=t.cat||'autre';const meta=configFor(t);g('t-priority').value=meta.priority||'normale';g('t-duration').value=meta.duration||'';g('t-period').value=meta.period||'';g('t-start').value=taskSlots(t)[t.dateExc]?.start||'';g('t-end').value=taskSlots(t)[t.dateExc]?.end||'';
   const exc=t.type==='exc';setTtype(exc?'exc':'rec');
   if(exc)g('t-date').value=t.dateExc||td();
   else{g('t-day').value=t.day||'0';g('t-freq').value=t.freq||'hebdo';}
@@ -1016,14 +1080,27 @@ function openEditTask(id){
 async function saveTask(){
   const name=g('t-name').value.trim();
   if(!name){toast('⚠️ Titre obligatoire');return;}
-  const eid=g('t-id').value,type=g('t-type').value;
+  const eid=g('t-id').value,type=g('t-type').value,old=TASKS.find(t=>t.id===eid);
   let data;
   if(type==='exc'){
     const de=g('t-date').value;if(!de){toast('⚠️ Date obligatoire');return;}
     data={id:eid||draftId('task'),name,type:'exc',dateExc:de,who:getWho(),cat:g('t-cat').value,note:g('t-note').value,day:'',freq:'none',weekRef:0};
   }else{
     const days0=wkdays(0);
-    data={id:eid||draftId('task'),name,type:'rec',who:getWho(),day:g('t-day').value,freq:g('t-freq').value,cat:g('t-cat').value,note:g('t-note').value,weekRef:wknum(days0[0])};
+    data={id:eid||draftId('task'),name,type:'rec',who:getWho(),day:g('t-day').value,freq:g('t-freq').value,cat:g('t-cat').value,note:g('t-note').value,weekRef:old?.type==='rec'&&old.freq===g('t-freq').value?old.weekRef:wknum(days0[0])};
+  }
+  const dur=Number(g('t-duration').value)||0;
+  if(dur&&(dur<5||dur>480)){toast('Durée entre 5 et 480 minutes');return;}
+  data.agenda={...configFor(old),priority:g('t-priority').value||'normale',duration:dur,period:g('t-period').value||'',slots:{...taskSlots(old)}};
+  if(type==='exc'){const start=g('t-start').value,end=g('t-end').value;
+    if(data.cat==='rdv'&&(!start||!end)){toast('Indiquer les horaires du rendez-vous');return;}
+    if(!!start!==!!end||start&&timeMinutes(end)<=timeMinutes(start)){toast('Horaires invalides');return;}
+    if(start){const hits=overlapFor(taskSlots(old)[data.dateExc]?.date||data.dateExc,start,end,data.who,e=>e.task?.id===eid);
+      if(hits.length&&!confirm('Chevauchement : '+hits.map(e=>e.title).join(', ')+' — maintenir ?'))return;
+      // Preserve source date for already planned occurrences. Use the detail dialog for rescheduling.
+      data.agenda.slots[data.dateExc]={date:taskSlots(old)[data.dateExc]?.date||data.dateExc,start,end};
+    }else if(old?.dateExc===data.dateExc)delete data.agenda.slots[data.dateExc];
+    if(old?.dateExc&&old.dateExc!==data.dateExc&&(taskSlots(old)[old.dateExc]||TS[old.id+'_'+old.dateExc])){toast('Déplacer ce rendez-vous via son créneau, sans changer la date d’origine.');return;}
   }
   if(!await dbTask(data))return;
   updateRow(TASKS,data);cm('mo-task');renderHome();renderTasks();toast('✅ Tâche sauvegardée');
@@ -1050,10 +1127,10 @@ function renderProjs(c){
     const who=MEMBERS.find(x=>x.id===p.who);
     if(p.priority!==lp){html+=`<div class="prio-sep">${p.priority==='critique'?'🔴':p.priority==='haute'?'🟠':p.priority==='normale'?'🟡':'🟢'} ${p.priority}</div>`;lp=p.priority;}
     html+=`<div class="pcard${isProjOpen(p.id)?' op':''}" id="pc${esc(p.id)}" tabindex="-1" style="border-left-color:${pr.c}">
-      <div class="pcard-hd" onclick="toggleProj('${p.id}')">
+      <div class="pcard-hd" onclick="toggleProj('${p.id}')"><span class="v4-thumb" style="background:${(V4_CATS[p.cat]||V4_CATS.autre)[2]}">${safeCover(p.cover_url)?`<img src="${safeCover(p.cover_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span>${(V4_CATS[p.cat]||V4_CATS.autre)[0]}</span></span>
         <div style="flex:1;min-width:0">
           <div class="pnm">${esc(p.name)}</div>
-          <div class="pmeta">${memberNames([p.who,...p.missions.flatMap(m=>missionPeople(p,m))])} · ${dn}/${p.missions.length} missions${bl?` · <b style="color:var(--rd)">⚠️${bl}</b>`:''}${p.deadline?' · Échéance '+dateLabel(p.deadline):''}</div><div class="plan-progress"><span style="width:${p.missions.length?dn/p.missions.length*100:0}%"></span></div><div class="plan-meta">${nextMission(p)?'Prochaine étape : '+esc(nextMission(p).text):''}</div>
+          <div class="pmeta">${memberNames([p.who,...p.missions.flatMap(m=>missionPeople(p,m))])} · ${p.missions.length?Math.round(dn/p.missions.length*100):0}% · ${dn}/${p.missions.length} missions${bl?` · <b style="color:var(--rd)">⚠️${bl}</b>`:''}${p.deadline?' · Échéance '+dateLabel(p.deadline):''}</div><div class="plan-progress"><span style="width:${p.missions.length?dn/p.missions.length*100:0}%"></span></div><div class="plan-meta">${nextMission(p)?'Prochaine étape : '+esc(nextMission(p).text):''}</div>
         </div>
         ${bl?'<span class="tag tag-rd">⚠️</span>':''}
         <span class="pchev">▶</span>
@@ -1123,7 +1200,7 @@ function renderME(){
 function openAddProj(){
   delete DRAFT_IDS.project;
   g('mp-ttl').textContent='Nouveau projet';PEDIT=null;
-  ['p-name','p-dl','p-bgt','p-hrs'].forEach(id=>g(id).value='');
+  ['p-name','p-dl','p-bgt','p-hrs','p-cover'].forEach(id=>g(id).value='');
   g('p-prio').value='normale';g('p-cat').value='dem';fillSel('p-who',TASKOWNER!=='all'?TASKOWNER:CUR);
   TEMPM=[{id:uid(),type:'simple',text:'',done:false,date:'',contacts:[],mstatus:'en_cours',note:'',targetDate:'',helpNeededFrom:'',helpNote:''}];
   renderME();om('mo-proj');
@@ -1131,7 +1208,7 @@ function openAddProj(){
 function openEditProj(id){
   const p=PROJS.find(x=>x.id===id);if(!p)return;
   g('mp-ttl').textContent='Modifier projet';PEDIT=id;
-  g('p-name').value=p.name;g('p-dl').value=p.deadline||'';g('p-bgt').value=p.budget||'';g('p-hrs').value=p.hEst||'';
+  g('p-cover').value=p.cover_url||'';g('p-name').value=p.name;g('p-dl').value=p.deadline||'';g('p-bgt').value=p.budget||'';g('p-hrs').value=p.hEst||'';
   g('p-prio').value=p.priority||'normale';g('p-cat').value=p.cat||'autre';fillSel('p-who',p.who);
   TEMPM=JSON.parse(JSON.stringify(p.missions));renderME();om('mo-proj');
 }
@@ -1140,7 +1217,7 @@ async function saveProj(){
     const name=g('p-name').value.trim();
     if(!name){toast('⚠️ Nom obligatoire');return;}
     const data={
-      id:PEDIT||draftId('project'),name,
+      id:PEDIT||draftId('project'),name,cover_url:g('p-cover').value.trim()||null,
       who:g('p-who').value||'herve',
       cat:g('p-cat').value||'autre',
       priority:g('p-prio').value||'normale',
@@ -1151,6 +1228,7 @@ async function saveProj(){
       missions:TEMPM.filter(m=>m.text.trim()),
       depenses:PEDIT?(PROJS.find(x=>x.id===PEDIT)?.depenses||[]):[]
     };
+    if(data.cover_url&&!safeCover(data.cover_url)){toast('Utiliser un lien HTTPS valide');return;}
     if(!await dbProj(data))return;updateRow(PROJS,data);
     cm('mo-proj');renderTasks();renderHome();toast('✅ Projet sauvegardé');
   }catch(err){toast('❌ '+err.message);}
@@ -1600,7 +1678,7 @@ async function disableMember(id){
   m.actif=false;
   if(!await dbMember(m))return;MEMBERS=MEMBERS.filter(x=>x.id!==id);renderLogin();renderTeam();renderTasks();toast('🗑 Employé désactivé');
 }
-function renderTeam(){
+function renderTeamAdmin(){
   const el=g('pg-team');if(!el)return;
   el.innerHTML=`<div class="row-hd"><div class="pgtitle"><em>👥</em> Équipe</div><button class="btn btn-p btn-sm" onclick="openAddMember()">+ Employé</button></div>
     ${MEMBERS.map(m=>{
@@ -1628,6 +1706,201 @@ function renderTeam(){
 // ══════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════
+// V4 — Agenda personnel, planning partagé et règles OFF.
+// Une occurrence reste identifiée par la date d'origine (off_task_states).
+const OFF_RULES={zone:'A',days:[1,2],morning:['10:00','12:30'],afternoon:['13:00','16:00'],holidays:[
+ ['2026-10-17','2026-11-02'],['2026-12-19','2027-01-04'],['2027-02-13','2027-03-01'],['2027-04-10','2027-04-26'],['2027-07-03','2027-09-02'],
+ ['2027-10-23','2027-11-08'],['2027-12-18','2028-01-03'],['2028-02-19','2028-03-06'],['2028-04-22','2028-05-09']],validUntil:'2028-07-04'};
+const V4_CATS={rh:['📋','RH','#e5edf7','#55729b','morning'],compta:['🧾','Administratif','#e5edf7','#55729b','morning'],dem:['📣','Commercial','#f8e6d6','#a86b40','morning'],com:['📸','Communication','#f6e2eb','#9e5f7c','morning'],bat:['🛠','Entretien','#f4e8cf','#8e713f','afternoon'],anniv:['🎂','Anniversaires','#eae3f5','#8166a8','afternoon'],rdv:['🤝','Rendez-vous','#e0ede2','#517b60','afternoon'],dev:['💻','Développement','#e3edf6','#56759a','morning'],autre:['✓','Tâche','#edf0eb','#64776b','afternoon']};
+let V4_PAGE='home', V4_TASK_CTX=null, V4_SUGGEST=false, V4_RESERVE=false, V4_SHOW_PROJECTS=false, V4_TEAM_ID='all', V4_HOLIDAY_ROUTINES=false, V4_ALL_UNPLANNED=false;
+const configFor=t=>t?.agenda&&typeof t.agenda==='object'&&!Array.isArray(t.agenda)?t.agenda:{};
+const taskSlots=t=>{const x=configFor(t).slots;return x&&typeof x==='object'&&!Array.isArray(x)?x:{};};
+const taskCategory=t=>{const n=norm(t.name);if(t.cat==='rdv')return 'rdv';if(/anniversaire|acompte/.test(n))return 'anniv';if(/dlc|nettoyage|menage|reparation|entretien/.test(n))return 'bat';return V4_CATS[t.cat]?t.cat:'autre';};
+const safeCover=url=>/^https:\/\/[^\s]+$/i.test(url||'')?esc(url):'';
+const timeString=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const schoolHoliday=ds=>OFF_RULES.holidays.some(([a,b])=>ds>=a&&ds<b);
+const offDay=ds=>ds<OFF_RULES.validUntil&&OFF_RULES.days.includes(new Date(ds+'T12:00:00').getDay())&&!schoolHoliday(ds);
+const slotStart=e=>e.kind==='slot'?e.s?.start:e.plan?.start;
+const slotEnd=e=>e.kind==='slot'?e.s?.end:e.plan?.end;
+const hasTimes=e=>!!(slotStart(e)&&slotEnd(e));
+const priorityValue=t=>({critique:0,haute:1,normale:2,basse:3})[configFor(t).priority]??2;
+function taskOccurrences(ds,di,wn,owner=TASKOWNER){
+  const out=[];
+  for(const t of TASKS){
+    if(owner!=='all'&&!taskAssignedTo(t,owner))continue;
+    const plans=taskSlots(t);
+    const add=(occ,plan)=>out.push({kind:t.type==='rec'?'routine':'task',id:t.id,title:t.name,done:!!TS[t.id+'_'+occ],people:taskPeople(t),task:t,date:ds,occ,plan});
+    for(const [occ,plan] of Object.entries(plans))if(plan?.date===ds)add(occ,plan);
+    if(!plans[ds]&&tVis(t,di,ds,wn))add(ds,null);
+  }
+  return out;
+}
+function v4Nav(page){
+  V4_PAGE=page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.toggle('on',n.dataset.page===page));
+  const pg=page==='projects'||page==='planning'||page==='tasks'?'tasks':page==='teamview'?'team':page;
+  g('pg-'+pg).classList.add('on');
+  if(page==='projects'){TTAB='proj';renderTasks();}
+  else if(page==='planning'){TTAB='sem';renderTasks();}
+  else if(page==='tasks'){TTAB='list';renderTasks();}
+  else if(page==='teamview'){renderTeam();}
+  else if(page==='home')renderHome();
+  else if(page==='crm')refreshCRMData();
+  window.scrollTo?.(0,0);
+}
+function v4Menu(){om('mo-v4-menu');}
+function v4MenuGo(page){cm('mo-v4-menu');v4Nav(page);}
+function v4Refresh(){if(WRITE_BUSY.size){toast('Une sauvegarde est en cours');return;}loadAll().then(()=>{refreshPlanning();renderCRM();renderCom();renderTeam();toast('Données actualisées');}).catch(e=>toast('Actualisation impossible : '+e.message));}
+function v4Owner(){
+  return '<select aria-label="Agenda de" class="v4-owner" onchange="setTaskOwner(this.value)"><option value="all"'+(TASKOWNER==='all'?' selected':'')+'>Toute l’équipe</option>'+MEMBERS.map(m=>'<option value="'+esc(m.id)+'"'+(TASKOWNER===m.id?' selected':'')+'>'+esc(m.prenom)+(m.id===CUR?' (moi)':'')+'</option>').join('')+'</select>';
+}
+function v4Week(week,sel){
+  return '<div class="v4-week-head"><button class="v4-arrow" aria-label="Semaine précédente" onclick="movePlanWeek(-1)">‹</button><button class="v4-date-label" onclick="goToday()">'+dateLabel(week[0].ds)+' – '+dateLabel(week[6].ds)+'</button><button class="v4-arrow" aria-label="Semaine suivante" onclick="movePlanWeek(1)">›</button></div><div class="v4-week">'+week.map((x,i)=>'<button class="v4-day '+(x.ds===sel.ds?'active ':'')+(offDay(x.ds)?'off':'')+'" onclick="pickPlanDay('+arg(x.ds)+')" aria-pressed="'+(x.ds===sel.ds)+'"><span>'+DF[i].slice(0,3)+'</span><strong>'+x.d.getDate()+'</strong><i class="'+(x.entries.some(e=>!e.done)?'has':'')+'"></i></button>').join('')+'</div>';
+}
+function v4Cat(e){return V4_CATS[e.task?taskCategory(e.task):e.kind==='pub'?'com':e.p?.cat||'autre']||V4_CATS.autre;}
+function v4Detail(e){
+  if(e.task)return 'openTaskDetail('+arg(e.task.id)+','+arg(e.occ||e.date)+')';
+  if(e.kind==='slot')return 'openWorkSlot('+arg(e.p.id)+','+arg(e.m.id)+','+arg(e.s.id)+')';
+  if(e.p)return 'focusProject('+arg(e.p.id)+(e.m?','+arg(e.m.id):'')+')';
+  return 'openEditPub('+arg(e.pub.id)+')';
+}
+function v4Check(e){
+  const {task,p,m,s,done}=e;
+  if(task)return 'togT('+arg(task.id)+','+arg(e.occ||e.date)+')';
+  if(e.kind==='slot'&&!mDone(m))return 'toggleWorkSlot('+arg(p.id)+','+arg(m.id)+','+arg(s.id)+')';
+  if(e.kind==='mission')return (done?'reopenM':'compM')+'('+arg(p.id)+','+arg(m.id)+')';
+  return '';
+}
+function v4Row(e,timed=false){
+  const [icon,cat,bg,color]=v4Cat(e),check=v4Check(e),open=v4Detail(e);
+  const own=TASKOWNER==='all'||e.people.length>1?memberNames(e.people):'';
+  const sub=[e.kind==='slot'?e.p.name:e.kind==='mission'?'Échéance mission':e.kind==='deadline'?'Échéance projet':e.kind==='pub'?'Publication':e.task?.cat==='rdv'?'Rendez-vous':e.kind==='routine'?'Routine':'',own].filter(Boolean).join(' · ');
+  return '<div class="v4-event '+(timed?'timed':'')+(e.done?' completed':'')+'">'+(timed?'<div class="v4-time"><b>'+esc(slotStart(e))+'</b><small>'+esc(slotEnd(e))+'</small></div>':'')+'<div class="v4-event-card" style="--event-bg:'+bg+';--event-color:'+color+'"><button class="v4-event-open" onclick="'+open+'"><span class="v4-event-icon">'+icon+'</span><span class="v4-event-text"><strong>'+esc(e.title)+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':'')+((e.task&&priorityValue(e.task)<2&&!e.done)?'<small class="v4-priority">Prioritaire</small>':'')+'</span></button>'+(check?'<button class="v4-check '+(e.done?'checked':'')+'" aria-label="'+(e.done?'Rouvrir':'Terminer')+'" onclick="'+check+'">'+(e.done?'✓':'')+'</button>':'<button class="v4-chevron" aria-label="Ouvrir" onclick="'+open+'">›</button>')+'</div></div>';
+}
+function v4Project(p){
+  const n=nextMission(p),total=p.missions.length,dn=p.missions.filter(mDone).length,pct=total?Math.round(dn/total*100):0;
+  const [icon,,bg,color]=V4_CATS[p.cat]||V4_CATS.autre,cover=safeCover(p.cover_url);
+  return '<button class="v4-project" onclick="focusProject('+arg(p.id)+')"><span class="v4-thumb" style="background:'+bg+'">'+(cover?'<img src="'+cover+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span>'+icon+'</span></span><span class="v4-project-body"><span class="v4-project-title"><b>'+esc(p.name)+'</b><strong style="color:'+color+'">'+pct+'%</strong></span><span class="v4-progress"><i style="width:'+pct+'%;background:'+color+'"></i></span><small>'+esc(n?.text|| (total?'Terminé':'Étapes à définir'))+(p.missions.some(m=>!mDone(m)&&m.mstatus==='bloque')?' · Bloqué':'')+'</small></span><span class="v4-chevron">›</span></button>';
+}
+function findSuggestion(e,ds){
+  if(!e.task||e.done||e.plan||e.task.cat==='rdv'||ds<td()||!offDay(ds))return null;
+  const t=e.task,meta=configFor(t),duration=Number(meta.duration)||30;
+  if(duration<5||duration>180)return null;
+  const period=meta.period||v4Cat(e)[4],ranges=[OFF_RULES[period==='morning'?'morning':'afternoon'],OFF_RULES[period==='morning'?'afternoon':'morning']];
+  const all=planEntries(ds,(new Date(ds+'T12:00:00').getDay()+6)%7,wknum(new Date(ds+'T12:00:00')),'all');
+  const occupied=all.filter(x=>hasTimes(x)&&x.people.some(id=>e.people.includes(id)));
+  for(const [a,b] of ranges)for(let start=timeMinutes(a);start+duration<=timeMinutes(b);start+=15){
+    if(ds===td()){const now=new Date();if(start<now.getHours()*60+now.getMinutes())continue;}
+    if(!occupied.some(x=>start<timeMinutes(slotEnd(x))&&start+duration>timeMinutes(slotStart(x))))return {date:ds,start:timeString(start),end:timeString(start+duration),estimated:!meta.duration};
+  }
+  return null;
+}
+function v4Suggestions(sel){
+  if(!offDay(sel.ds)||sel.ds<td())return '';
+  const pending=sel.entries.filter(e=>e.task&&!e.done&&!e.plan&&e.task.cat!=='rdv').sort((a,b)=>priorityValue(a.task)-priorityValue(b.task));
+  const choice=pending.map(e=>({e,s:findSuggestion(e,sel.ds)})).find(x=>x.s);
+  const candidates=PROJS.filter(p=>projVisibleForFilter(p)&&projectActive(p)).sort(sortProjects)
+    .map(p=>({p,m:nextMission(p)})).filter(({p,m})=>m&&missionVisible(p,m)&&m.mstatus!=='bloque'&&!slots(m).some(s=>!s.done&&s.date>=td()));
+  let project=null;
+  for(const {p,m} of candidates){const people=[...new Set([p.who,...(m.assignees||[])])];
+    const all=planEntries(sel.ds,(sel.d.getDay()+6)%7,wknum(sel.d),'all').filter(e=>hasTimes(e)&&e.people.some(id=>people.includes(id))).sort((a,b)=>slotStart(a).localeCompare(slotStart(b)));
+    const available=v4FreeGaps(sel.ds,all).filter(x=>timeMinutes(x.end)-timeMinutes(x.start)>=60&&(sel.ds!==td()||timeMinutes(x.start)>new Date().getHours()*60+new Date().getMinutes()));
+    const preferred=V4_CATS[p.cat]?.[4]==='afternoon'?'13:00':'10:00';
+    const gap=available.find(x=>x.start>=preferred)||available[0];
+    if(gap){project={p,m,slot:{date:sel.ds,start:gap.start,end:timeString(timeMinutes(gap.start)+60)}};break;}
+  }
+  if(!choice&&!project)return '';
+  const useProject=project&&(!choice||prRank(project.p)<priorityValue(choice.e.task));
+  let content;
+  if(useProject){const {p,m,slot}=project;content='<b>'+esc(p.name)+' · '+esc(m.text)+'</b><p>'+slot.start+' – '+slot.end+' · Durée indicative de 60 min pour avancer sur la prochaine étape.</p><button class="btn btn-p btn-sm" onclick="openSuggestedMission('+arg(p.id)+','+arg(m.id)+','+arg(slot.date)+','+arg(slot.start)+','+arg(slot.end)+')">Examiner et valider</button>';}
+  else{const {e,s}=choice;content='<b>'+esc(e.title)+'</b><p>'+s.start+' – '+s.end+' · '+(s.estimated?'Durée indicative, à confirmer. ':'')+'Créneau non réservé pour les participants.</p><button class="btn btn-p btn-sm" onclick="openTaskDetail('+arg(e.task.id)+','+arg(e.occ||e.date)+','+arg(s.date)+','+arg(s.start)+','+arg(s.end)+')">Examiner et valider</button>';}
+  return '<div class="v4-suggest"><button class="v4-suggest-toggle" onclick="V4_SUGGEST=!V4_SUGGEST;refreshPlanning()"><span>✦</span><span><b>Conseil d’organisation</b><small>Un créneau proposé, à valider</small></span><span>'+ (V4_SUGGEST?'⌃':'⌄')+'</span></button>'+(V4_SUGGEST?'<div class="v4-suggest-body">'+content+'</div>':'')+'</div>';
+}
+function openSuggestedMission(pid,mid,date,start,end){openWorkSlot(pid,mid);g('slot-date').value=date;g('slot-start').value=start;g('slot-end').value=end;}
+function v4FreeGaps(ds,timed){
+  if(!offDay(ds))return [];
+  timed=timed.slice().sort((a,b)=>slotStart(a).localeCompare(slotStart(b)));
+  const result=[];
+  for(const [a,b] of [OFF_RULES.morning,OFF_RULES.afternoon]){
+    let pos=timeMinutes(a),end=timeMinutes(b);
+    for(const e of timed){const x=Math.max(pos,timeMinutes(slotStart(e))),y=Math.min(end,timeMinutes(slotEnd(e)));
+      if(y<=pos||x>=end)continue;if(x>pos)result.push({start:timeString(pos),end:timeString(x)});pos=Math.max(pos,y);}
+    if(pos<end)result.push({start:timeString(pos),end:timeString(end)});
+  }
+  return result;
+}
+function jumpNextOff(ds){
+  const d=new Date(ds+'T12:00:00');for(let i=0;i<200;i++){d.setDate(d.getDate()+1);if(offDay(dateISO(d))){const base=new Date(dateISO(wkdays(0)[0])+'T12:00:00');WK=Math.floor(Math.round((d-base)/86400000)/7);PLAN_DAY=dateISO(d);refreshPlanning();return;}}toast('Aucune prochaine journée OFF dans le calendrier disponible');
+}
+function v4DayView(sel){
+  const timed=sel.entries.filter(e=>hasTimes(e)).sort((a,b)=>slotStart(a).localeCompare(slotStart(b)));
+  const freeAll=sel.entries.filter(e=>!hasTimes(e)&&!e.done).sort((a,b)=>(a.task?priorityValue(a.task):1)-(b.task?priorityValue(b.task):1));
+  const hidden=(!offDay(sel.ds)&&sel.ds>=td())?freeAll.filter(e=>e.kind==='routine'):[];const free=freeAll.filter(e=>!hidden.includes(e));
+  const done=sel.entries.filter(e=>!hasTimes(e)&&e.done);
+  let timeline='',pause=false;
+  const rows=[...timed.map(e=>({time:slotStart(e),html:v4Row(e,true)})),...v4FreeGaps(sel.ds,timed).map(s=>({time:s.start,html:'<div class="v4-event timed"><div class="v4-time"><b>'+s.start+'</b><small>'+s.end+'</small></div><button class="v4-gap" onclick="openAppointment('+arg(sel.ds)+','+arg(s.start)+','+arg(s.end)+')"><span>Non réservé</span><small>+ Réserver</small></button></div>'}))].sort((a,b)=>a.time.localeCompare(b.time));
+  for(const row of rows){if(!pause&&row.time>='13:00'&&offDay(sel.ds)){timeline+='<div class="v4-pause"><small>12:30</small><span>Pause déjeuner</span><small>13:00</small></div>';pause=true;}timeline+=row.html;}
+  const morning=offDay(sel.ds)?'<div class="v4-day-rule">10h – 12h30 · Administratif & développement <br>13h – 16h · Opérationnel & rendez-vous</div>':'<div class="v4-day-rule">'+(schoolHoliday(sel.ds)?'Vacances scolaires · Mode exploitation':'Pas de plage OFF standard')+' · Les exceptions restent possibles. <button class="v4-link" onclick="jumpNextOff('+arg(sel.ds)+')">Prochain OFF ›</button></div>';
+  return '<section class="v4-section"><div class="v4-section-title"><h2>Mon agenda</h2><button class="v4-link" onclick="openAppointment('+arg(sel.ds)+')">+ Rendez-vous</button></div>'+morning+(timeline||'<div class="v4-empty">Aucun horaire réservé.</div>')+'</section>'+v4Suggestions(sel)+'<section class="v4-section"><div class="v4-section-title"><h2>À placer dans la journée <small>'+free.length+'</small></h2><button class="v4-link" onclick="openTaskDate('+arg(sel.ds)+')">+ Tâche</button></div>'+(free.length?(V4_ALL_UNPLANNED?free:free.slice(0,5)).map(e=>v4Row(e)).join('')+(free.length>5?'<button class="v4-link" onclick="V4_ALL_UNPLANNED=!V4_ALL_UNPLANNED;refreshPlanning()">'+(V4_ALL_UNPLANNED?'Réduire':'Voir les '+(free.length-5)+' autres actions')+'</button>':''):'<div class="v4-empty">Aucune action non planifiée.</div>')+(hidden.length?'<button class="v4-link" onclick="V4_HOLIDAY_ROUTINES=!V4_HOLIDAY_ROUTINES;refreshPlanning()">'+(V4_HOLIDAY_ROUTINES?'Masquer':'Voir')+' '+hidden.length+' routine(s) hors OFF</button>'+(V4_HOLIDAY_ROUTINES?hidden.map(e=>v4Row(e)).join(''):''):'')+(done.length?'<button class="v4-link" onclick="PLAN_SHOW_DONE=!PLAN_SHOW_DONE;refreshPlanning()">'+(PLAN_SHOW_DONE?'Masquer':'Voir')+' '+done.length+' terminée(s)</button>'+(PLAN_SHOW_DONE?done.map(e=>v4Row(e)).join(''):''):'')+'</section>';
+}
+function v4Home(){
+  const el=g('pg-home'),week=planWeek(),sel=selectedPlanDay(week);
+  const projects=PROJS.filter(p=>projVisibleForFilter(p)&&projectActive(p)).sort(sortProjects);
+  const help=PROJS.flatMap(p=>p.missions.filter(m=>!mDone(m)&&m.mstatus==='bloque'&&(m.helpNeededFrom||m.blocker)===CUR).map(m=>({p,m})));
+  el.innerHTML='<header class="v4-hero"><div><p>'+new Date(sel.ds+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</p><h1>Bonjour '+esc(MEMBERS.find(m=>m.id===CUR)?.prenom||'')+'.</h1></div>'+v4Owner()+'</header>'+v4Week(week,sel)+'<div class="v4-layout"><main class="v4-main">'+v4DayView(sel)+'</main><aside class="v4-aside">'+(help.length?'<div class="v4-alert"><b>Besoin de toi</b>'+help.map(({p,m})=>'<button class="v4-link" onclick="focusProject('+arg(p.id)+','+arg(m.id)+')">'+esc(m.text)+'</button>').join('')+'</div>':'')+'<section class="v4-section"><div class="v4-section-title"><h2>Mes projets</h2><button class="v4-link" onclick="v4Nav(\'projects\')">Voir tout</button></div>'+(projects.length?projects.slice(0,3).map(v4Project).join(''):'<div class="v4-empty">Aucun projet actif.</div>')+'</section><button class="v4-secondary" onclick="v4Nav(\'tasks\')">Voir toutes les tâches et routines <span>›</span></button></aside></div>';
+}
+function v4Planning(c){
+  const week=planWeek(),sel=selectedPlanDay(week);
+  c.innerHTML=v4Week(week,sel)+'<div class="v4-layout"><main class="v4-main">'+v4DayView(sel)+'</main><aside class="v4-aside"><section class="v4-section"><div class="v4-section-title"><h2>Semaine</h2></div>'+week.map((d,i)=>{const timed=d.entries.filter(hasTimes);return '<button class="v4-week-row" onclick="pickPlanDay('+arg(d.ds)+')"><span><b>'+DF[i]+' '+d.d.getDate()+'</b><small>'+(offDay(d.ds)?'Journée OFF':schoolHoliday(d.ds)?'Vacances':'Exploitation')+'</small></span><span>'+timed.length+' créneau(x) ›</span></button>';}).join('')+'</section>'+backlogPanel()+'</aside></div>';
+}
+function v4TaskPage(){
+  const el=g('pg-tasks');
+  const title=TTAB==='proj'?'Projets':TTAB==='list'?'Toutes les tâches':'Planning';
+  el.innerHTML='<header class="v4-hero"><div><h1>'+title+'</h1></div>'+v4Owner()+'</header>'+(TTAB==='proj'?'<div class="v4-toolbar"><button class="btn btn-p btn-sm" onclick="openAddProj()">+ Projet</button></div>':TTAB==='list'?'<div class="v4-toolbar"><button class="btn btn-p btn-sm" onclick="openAddTask()">+ Tâche</button></div>':'')+'<div id="tc"></div>';
+  const c=g('tc');if(TTAB==='proj')renderProjs(c);else if(TTAB==='list')renderList(c);else if(TTAB==='emp')renderByEmployee(c);else v4Planning(c);
+}
+function openTaskDetail(id,occ,date,start,end){
+  const t=TASKS.find(x=>x.id===id);if(!t)return;
+  V4_TASK_CTX={id,occ};const s=taskSlots(t)[occ],meta=configFor(t);
+  g('td-title').textContent=t.name;g('td-note').textContent=t.note||'Aucune consigne supplémentaire.';
+  g('td-people').textContent=taskPeople(t).map(id=>MEMBERS.find(m=>m.id===id)?.prenom||id).join(' · ');
+  g('td-date').value=date||s?.date||occ;g('td-start').value=start||s?.start||'';g('td-end').value=end||s?.end||'';
+  g('td-remove').style.display=s?'':'none';
+  g('td-edit').onclick=()=>{cm('mo-task-detail');openEditTask(id);};
+  g('td-done').textContent=TS[id+'_'+occ]?'Rouvrir':'Terminer';
+  g('td-done').onclick=async()=>{await togT(id,occ);if(!!TS[id+'_'+occ])cm('mo-task-detail');else g('td-done').textContent='Terminer';};
+  om('mo-task-detail');
+}
+function overlapFor(date,start,end,people,exclude){
+  const all=planEntries(date,(new Date(date+'T12:00:00').getDay()+6)%7,wknum(new Date(date+'T12:00:00')),'all');
+  return all.filter(e=>hasTimes(e)&&!exclude(e)&&e.people.some(id=>people.includes(id))&&timeMinutes(start)<timeMinutes(slotEnd(e))&&timeMinutes(end)>timeMinutes(slotStart(e)));
+}
+async function saveTaskSlot(){
+  const ctx=V4_TASK_CTX,t=TASKS.find(x=>x.id===ctx?.id);if(!t)return;
+  const date=g('td-date').value,start=g('td-start').value,end=g('td-end').value;
+  if(!date||!start||!end||timeMinutes(end)<=timeMinutes(start)){toast('Sélectionner un début et une fin valides');return;}
+  const conflicts=overlapFor(date,start,end,taskPeople(t),e=>e.task?.id===t.id&&e.occ===ctx.occ);
+  if(conflicts.length&&!confirm('Chevauchement : '+conflicts.map(e=>e.title).join(', ')+' — maintenir ce créneau ?'))return;
+  const data=clone(t);data.agenda={...configFor(t),slots:{...taskSlots(t),[ctx.occ]:{date,start,end}}};
+  if(!await dbTask(data))return;updateRow(TASKS,data);cm('mo-task-detail');refreshPlanning();renderTeam();toast('Créneau sauvegardé');
+}
+async function removeTaskSlot(){
+  const ctx=V4_TASK_CTX,t=TASKS.find(x=>x.id===ctx?.id);if(!t||!confirm('Retirer l’horaire sans supprimer la tâche ?'))return;
+  const data=clone(t);data.agenda={...configFor(t),slots:{...taskSlots(t)}};delete data.agenda.slots[ctx.occ];
+  if(!await dbTask(data))return;updateRow(TASKS,data);cm('mo-task-detail');refreshPlanning();renderTeam();toast('Horaire retiré');
+}
+function openAppointment(ds,start='',end=''){openTaskDate(ds);g('mt-ttl').textContent='Nouveau rendez-vous';g('t-cat').value='rdv';g('t-start').value=start;g('t-end').value=start&&end?timeString(Math.min(timeMinutes(end),timeMinutes(start)+60)):end;g('t-name').focus();}
+function v4Team(){
+  const el=g('pg-team'),week=planWeek('all');
+  el.innerHTML='<header class="v4-hero"><div><h1>Équipe</h1><p>'+dateLabel(week[0].ds)+' – '+dateLabel(week[6].ds)+'</p></div><div class="v4-navbuttons"><button class="v4-arrow" onclick="movePlanWeek(-1)">‹</button><button class="v4-arrow" onclick="movePlanWeek(1)">›</button></div></header><div class="v4-team">'+MEMBERS.map(m=>{
+    const all=week.flatMap(d=>d.entries).filter(e=>e.people.includes(m.id)),hours=all.filter(hasTimes).reduce((sum,e)=>sum+(timeMinutes(slotEnd(e))-timeMinutes(slotStart(e))),0)/60;
+    const capacity=week.filter(d=>offDay(d.ds)).length*5.5;
+    return '<div class="v4-person"><button class="v4-person-head" onclick="setTaskOwner('+arg(m.id)+');v4Nav(\'planning\')"><span class="v4-avatar">'+esc(m.emoji)+'</span><span><b>'+esc(m.prenom)+'</b><small>'+esc(m.role||'')+'</small></span><span class="v4-chevron">›</span></button><div class="v4-person-cap"><b>'+Math.round(hours*100)/100+' h planifiées</b><small>'+capacity+' h OFF théoriques</small></div><div class="v4-progress"><i style="width:'+Math.min(100,capacity?hours/capacity*100:0)+'%;background:'+(hours>capacity?'#c16b5d':'#78a18a')+'"></i></div><div class="v4-team-days">'+week.filter(d=>offDay(d.ds)||d.entries.some(e=>e.people.includes(m.id)&&hasTimes(e))).map(d=>'<button class="v4-team-day" onclick="setTaskOwner('+arg(m.id)+');pickPlanDay('+arg(d.ds)+');v4Nav(\'planning\')"><b>'+DF[(d.d.getDay()+6)%7]+'</b><small>'+d.entries.filter(e=>e.people.includes(m.id)&&hasTimes(e)).length+' créneau(x)</small></button>').join('')+'</div></div>';
+  }).join('')+'</div><p class="v4-note">Capacité indicative, sans déduire les absences ou les horaires d’exploitation. Les chevauchements restent autorisés après confirmation.</p><button class="v4-secondary" onclick="renderTeamAdmin()">Gestion des membres <span>›</span></button>';
+}
+
+function renderTeam(){v4Team();}
 function guardSubmit(fn){
   let pending=false;
   return async function(...args){
@@ -1635,7 +1908,7 @@ function guardSubmit(fn){
     pending=true;try{return await fn(...args);}finally{pending=false;}
   };
 }
-saveTask=guardSubmit(saveTask);saveProj=guardSubmit(saveProj);savePart=guardSubmit(savePart);savePub=guardSubmit(savePub);saveInter=guardSubmit(saveInter);doLogin=guardSubmit(doLogin);
+saveTaskSlot=guardSubmit(saveTaskSlot);removeTaskSlot=guardSubmit(removeTaskSlot);saveTask=guardSubmit(saveTask);saveProj=guardSubmit(saveProj);savePart=guardSubmit(savePart);savePub=guardSubmit(savePub);saveInter=guardSubmit(saveInter);doLogin=guardSubmit(doLogin);
 loadMembers().then(renderLogin).catch(e=>{g('lerr').textContent='Connexion indisponible : '+e.message+'. Actualise la page.';});
 async function persistCategory(name,show=true){
   name=String(name||'').trim();
