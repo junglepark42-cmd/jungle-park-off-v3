@@ -355,7 +355,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
 <!-- MODAL CONTACT -->
 <div class="mo" id="mo-part">
   <div class="mbox"><div class="mhdrag"></div>
-    <div class="mhd"><div class="mtitle" id="mpart-ttl">Nouveau contact</div><button class="mcls" onclick="cm('mo-part')">×</button></div>
+    <div class="mhd"><div class="mtitle" id="mpart-ttl">Nouveau contact</div><button class="mcls" onclick="LINK_CONTEXT=null;cm('mo-part')">×</button></div>
     <div class="mbdy">
       <input type="hidden" id="cp-id">
       <div class="fi"><label>Organisation *</label><input type="text" id="cp-name"></div>
@@ -366,10 +366,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
       <div class="fr"><div><label>Dernier contact</label><input type="date" id="cp-last"></div><div><label>Prochain</label><input type="date" id="cp-next"></div></div>
       <div class="fi"><label>Notes</label><textarea id="cp-notes" rows="3"></textarea></div>
     </div>
-    <div class="mft"><button class="btn btn-g" onclick="cm('mo-part')">Annuler</button><button class="btn btn-p" onclick="savePart()">Enregistrer</button></div>
+    <div class="mft"><button class="btn btn-g" onclick="LINK_CONTEXT=null;cm('mo-part')">Annuler</button><button class="btn btn-p" onclick="savePart()">Enregistrer</button></div>
   </div>
 </div>
 
+<!-- MODAL LIAISON CRM -->
+<div class="mo" id="mo-link"><div class="mbox"><div class="mhdrag"></div>
+<div class="mhd"><div class="mtitle">Associer un contact CRM</div><button class="mcls" onclick="LINK_CONTEXT=null;cm('mo-link')">×</button></div>
+<div class="mbdy"><div class="fi"><label>Rechercher un contact existant</label><input id="link-search" type="search" oninput="renderLinkList()" placeholder="Nom, ville, email…"></div><div id="link-results" style="max-height:300px;overflow:auto"></div></div>
+<div class="mft"><button class="btn btn-g" onclick="LINK_CONTEXT=null;cm('mo-link')">Annuler</button><button class="btn btn-p" onclick="newLinkedPartner()">+ Nouveau contact CRM</button></div></div></div>
 <!-- MODAL PUBLICATION -->
 <div class="mo" id="mo-pub">
   <div class="mbox"><div class="mhdrag"></div>
@@ -426,51 +431,62 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
 const SUPA='https://eyafmqvgxlaqskbwcrdq.supabase.co';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5YWZtcXZneGxhcXNrYndjcmRxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY0OTM1MzAsImV4cCI6MjA5MjA2OTUzMH0.t-as7f_AWwuytNzxzpXWpaZ9kK49bxn7f5TC1IOTWx8';
 
-async function sGet(table,q){
-  try{
-    const r=await fetch(`${SUPA}/rest/v1/${table}${q||''}`,{headers:{'apikey':KEY,'Authorization':'Bearer '+KEY}});
-    if(!r.ok)return[];
-    const t=await r.text();return t?JSON.parse(t):[];
-  }catch(e){return[];}
-}
-
-async function sSave(table,data){
-  try{
-    const r=await fetch(`${SUPA}/rest/v1/${table}?on_conflict=id`,{
-      method:'POST',
-      headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Content-Type':'application/json','Prefer':'resolution=merge-duplicates,return=minimal'},
-      body:JSON.stringify(data)
-    });
-    if(!r.ok){const t=await r.text();toast('❌ Erreur '+r.status+': '+t.slice(0,60));return false;}
-    return true;
-  }catch(e){toast('❌ Réseau: '+e.message);return false;}
-}
-
-async function sDel(table,id){
-  try{
-    const r=await fetch(`${SUPA}/rest/v1/${table}?id=eq.${id}`,{method:'DELETE',headers:{'apikey':KEY,'Authorization':'Bearer '+KEY,'Prefer':'return=minimal'}});
-    if(!r.ok){
-      const t=await r.text();
-      toast('❌ Suppression refusée: '+(t||r.status));
-      return false;
-    }
-    return true;
-  }catch(e){
-    toast('❌ Réseau suppression: '+e.message);
-    return false;
+const API_HEADERS={'apikey':KEY,'Authorization':'Bearer '+KEY};
+const VERSIONS=new Map(), WRITE_BUSY=new Set();
+const rowKey=(table,id)=>table+':'+id;
+const idFilter=id=>'id=eq.'+encodeURIComponent(id);
+async function sGet(table,q=''){
+  const all=[];
+  for(let offset=0;;offset+=500){
+    const r=await fetch(`${SUPA}/rest/v1/${table}${q||'?select=*'}&limit=500&offset=${offset}`,{headers:API_HEADERS,cache:'no-store'});
+    if(!r.ok)throw new Error('Lecture '+table+' ('+r.status+')');
+    const page=await r.json();
+    if(!Array.isArray(page))throw new Error('Réponse invalide '+table);
+    all.push(...page);
+    if(page.length<500)break;
   }
+  for(const row of all)if(row.id!=null&&row.off_version!=null)VERSIONS.set(rowKey(table,row.id),row.off_version);
+  return all;
+}
+function writeError(err){
+  toast('❌ Non enregistré : '+err.message,6500);
+  return false;
+}
+async function sSave(table,data){
+  const k=rowKey(table,data.id);
+  if(WRITE_BUSY.has(k))return writeError(new Error('Enregistrement en cours, réessaie.'));
+  WRITE_BUSY.add(k);
+  try{
+    const version=VERSIONS.get(k);
+    const url=`${SUPA}/rest/v1/${table}`+(version==null?'':'?'+idFilter(data.id)+'&off_version=eq.'+encodeURIComponent(version));
+    const {off_version,...payload}=data;
+    const r=await fetch(url,{method:version==null?'POST':'PATCH',headers:{...API_HEADERS,'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(payload)});
+    if(!r.ok)throw new Error('Erreur '+r.status+(r.status===409?' — fiche déjà créée ou modifiée, recharge avant de réessayer':''));
+    const rows=await r.json();
+    if(!Array.isArray(rows)||rows.length!==1||rows[0].off_version==null)throw new Error('Modification concurrente ou confirmation absente. Recharge la page avant de réessayer.');
+    VERSIONS.set(k,rows[0].off_version);
+    return true;
+  }catch(e){return writeError(e);}
+  finally{WRITE_BUSY.delete(k);}
+}
+async function sDel(table,id){
+  const k=rowKey(table,id), v=VERSIONS.get(k);
+  if(WRITE_BUSY.has(k)||v==null)return writeError(new Error('Recharge la fiche avant de la supprimer.'));
+  WRITE_BUSY.add(k);
+  try{
+    const r=await fetch(`${SUPA}/rest/v1/${table}?${idFilter(id)}&off_version=eq.${encodeURIComponent(v)}`,{method:'DELETE',headers:{...API_HEADERS,'Prefer':'return=representation'}});
+    if(!r.ok)throw new Error('Suppression refusée ('+r.status+')');
+    const rows=await r.json();
+    if(!Array.isArray(rows)||rows.length!==1)throw new Error('Fiche modifiée ailleurs : recharge avant de supprimer.');
+    VERSIONS.delete(k);return true;
+  }catch(e){return writeError(e);}
+  finally{WRITE_BUSY.delete(k);}
 }
 
 // ══════════════════════════════════════════
 // STATE
 // ══════════════════════════════════════════
 let MEMBERS=[];
-const MEMBERS_FALLBACK=[
-  {id:'herve',prenom:'Hervé',pin:'0000',role:'Gérant',emoji:'👨‍💼',c:'#4f8bff',actif:true,ordre:1},
-  {id:'constance',prenom:'Constance',pin:'1111',role:'RH & Com',emoji:'👩‍💼',c:'#2dd4a0',actif:true,ordre:2},
-  {id:'ines',prenom:'Inès',pin:'2222',role:'Polyvalente',emoji:'🧑‍💼',c:'#ffb547',actif:true,ordre:3},
-  {id:'ambre',prenom:'Ambre',pin:'3333',role:'Alternante',emoji:'👩‍🎓',c:'#9d7bff',actif:true,ordre:4}
-];
 const PIPE={prospect:{l:'Prospect',c:'#505a70'},contacte:{l:'Contacté',c:'#4f8bff'},attente:{l:'En attente',c:'#ffb547'},actif:{l:'Actif ✓',c:'#2dd4a0'},inactif:{l:'Inactif',c:'#ff5c5c'}};
 const COMST={idee:{l:'💡 Idée',c:'#505a70'},creation:{l:'🎨 Création',c:'#4f8bff'},pret:{l:'✅ Prêt',c:'#2dd4a0'},programme:{l:'📅 Programmé',c:'#ffb547'},publie:{l:'🚀 Publié',c:'#2dd4a0'}};
 const MST={en_cours:{l:'En cours',c:'#4f8bff',bg:'rgba(79,139,255,.15)'},bloque:{l:'🔴 Bloqué',c:'#ff5c5c',bg:'rgba(255,92,92,.15)'},fait:{l:'✓ Fait',c:'#2dd4a0',bg:'rgba(45,212,160,.15)'}};
@@ -486,7 +502,30 @@ let TS={};
 let TFILT='all',CRMITFILT='all',CSEARCH='',COMPARK='all',COMVIEW='sem',TTAB='sem',TASKOWNER='all';
 let PEDIT=null,PAREDIT=null,PUBEDIT=null,SHEET=null;
 let TEMPM=[];
-let PROJ_SAVE_TIMERS={};
+let CRM_CATEGORIES=[], LINK_CONTEXT=null;
+const DEFAULT_CATS=['Sou des Écoles','CE / Comité','Club Sportif','Hôtel / Camping','Crèche / IME','Centres sociaux','Partenariat','Autre'];
+const norm=v=>String(v||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arg=v=>esc(JSON.stringify(String(v)));
+const clone=v=>JSON.parse(JSON.stringify(v));
+const DRAFT_IDS={};const draftId=k=>DRAFT_IDS[k]||(DRAFT_IDS[k]=uid());
+const due=(p,now=td())=>!!p.nextcontact&&p.nextcontact<=now&&p.pipeline!=='inactif';
+function categories(){
+  const out=new Map();
+  for(const n of [...DEFAULT_CATS,...CRM_CATEGORIES.map(c=>c.name),...PARTS.map(p=>p.cat)].filter(Boolean)){if(!out.has(norm(n)))out.set(norm(n),n);}
+  return [...out.values()];
+}
+function fillCategories(selected='Sou des Écoles'){
+  const all=categories();
+  if(selected&&!all.includes(selected))all.push(selected);
+  g('cp-cat').innerHTML=all.map(n=>`<option value="${esc(n)}"${n===selected?' selected':''}>${esc(n)}</option>`).join('');
+}
+function duplicateParts(p){
+  const email=norm(p.email),tel=String(p.tel||'').replace(/\D/g,'').replace(/^0033/,'0').replace(/^33(?=\d{9}$)/,'0');
+  return PARTS.filter(x=>x.id!==p.id&&(norm(x.name)===norm(p.name)&&(!norm(x.ville)||!norm(p.ville)||norm(x.ville)===norm(p.ville))||email&&norm(x.email)===email||tel.length>=9&&String(x.tel||'').replace(/\D/g,'').replace(/^0033/,'0').replace(/^33(?=\d{9}$)/,'0')===tel));
+}
+function updateRow(list,row){const i=list.findIndex(x=>x.id===row.id);if(i<0)list.push(row);else list[i]=row;}
+
 let OPEN_PROJECTS=new Set();
 
 // ══════════════════════════════════════════
@@ -530,11 +569,13 @@ function keepProjOpen(id){
 // LOAD / SAVE DB
 // ══════════════════════════════════════════
 async function loadAll(){
-  const [ta,pr,pa,pu]=await Promise.all([
-    sGet('off_taches','?order=created_at'),
-    sGet('off_projets','?order=created_at'),
-    sGet('off_partenaires','?order=name'),
-    sGet('off_publications','?order=date.desc')
+  const [ta,pr,pa,pu,cats,tsRows]=await Promise.all([
+    sGet('off_taches','?order=created_at,id.asc'),
+    sGet('off_projets','?order=created_at,id.asc'),
+    sGet('off_partenaires','?order=name,id.asc'),
+    sGet('off_publications','?order=date.desc,id.asc'),
+    sGet('off_crm_categories','?order=name.asc,id.asc'),
+    sGet('off_task_states','?order=id.asc')
   ]);
   TASKS=ta.map(t=>{
     let w=t.who||'herve';
@@ -545,15 +586,20 @@ async function loadAll(){
   PROJS=pr.map(p=>({...p,hEst:p.heures_est||0,hReal:p.heures_real||0,missions:p.missions||[],depenses:p.depenses||[]}));
   PARTS=pa.map(p=>({...p,crmProjects:p.crm_projects||[],interactions:p.interactions||[]}));
   PUBS=pu.map(p=>({...p,desc:p.description||''}));
-  try{const s=localStorage.getItem('jp_ts');if(s)TS=JSON.parse(s);}catch(e){}
-  // Charger états partagés depuis Supabase
-  const tsRows=await sGet('off_task_states','');
-  if(Array.isArray(tsRows))tsRows.forEach(r=>{if(r.done)TS[r.task_id+'_'+r.date_str]=true;else delete TS[r.task_id+'_'+r.date_str];});
+  CRM_CATEGORIES=cats;
+  TS={};for(const r of tsRows)if(r.done)TS[r.task_id+'_'+r.date_str]=true;
+  // Import browser-only categories once, preserving them until the server confirms.
+  let local=[];try{local=JSON.parse(localStorage.getItem('jp_crm_cats')||'[]');}catch(e){}
+  if(Array.isArray(local)&&local.length){
+    let ok=true;for(const name of local.filter(x=>typeof x==='string'&&x.trim()))if(!CRM_CATEGORIES.some(c=>norm(c.name)===norm(name))){if(!await persistCategory(name,false))ok=false;}
+    if(ok)localStorage.removeItem('jp_crm_cats');
+  }
 }
 
+
 async function loadMembers(){
-  const ms=await sGet('off_membres','?actif=eq.true&order=ordre.asc');
-  MEMBERS=(Array.isArray(ms)&&ms.length?ms:MEMBERS_FALLBACK).map((m,i)=>({
+  const ms=await sGet('off_membres','?actif=eq.true&order=ordre.asc,id.asc');
+  MEMBERS=ms.map((m,i)=>({
     id:m.id, prenom:m.prenom||'', pin:m.pin||'0000', role:m.role||'', emoji:m.emoji||'👤',
     c:m.c||'#4f8bff', actif:m.actif!==false, ordre:m.ordre||i+1
   }));
@@ -591,15 +637,17 @@ function renderLogin(){
   grid.innerHTML=MEMBERS.map(m=>`<button class="mbtn${CUR===m.id?' sel':''}" onclick="selM('${m.id}')"><span class="me">${m.emoji}</span><span class="mn">${m.prenom}</span><span class="mr">${m.role}</span></button>`).join('');
 }
 function selM(id){CUR=id;g('lerr').textContent='';g('pin').value='';g('pin').focus();renderLogin();}
-function doLogin(){
+async function doLogin(){
   if(!CUR){g('lerr').textContent='Sélectionne un membre';return;}
   const m=MEMBERS.find(x=>x.id===CUR);
   if(!m||m.pin!==g('pin').value){g('lerr').textContent='PIN incorrect';return;}
   TASKOWNER=CUR;
-  g('sl').style.display='none';g('sa').style.display='flex';
-  g('tu').textContent=m.emoji+' '+m.prenom;
-  g('pg-home').innerHTML='<div style="padding:60px 20px;text-align:center;color:var(--t2)">⏳ Chargement...</div>';
-  Promise.all([loadMembers(),loadAll()]).then(()=>{renderLogin();renderHome();renderTasks();renderCRM();renderCom();renderTeam();});
+  g('lerr').textContent='Chargement…';
+  try{
+    await loadAll();
+    g('sl').style.display='none';g('sa').style.display='flex';g('tu').textContent=m.emoji+' '+m.prenom;
+    renderLogin();renderHome();renderTasks();renderCRM();renderCom();renderTeam();
+  }catch(e){g('lerr').textContent='Chargement impossible : '+e.message+' — réessaie.';}
 }
 g('pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
 function doLogout(){CUR=null;g('pin').value='';g('sl').style.display='flex';g('sa').style.display='none';renderLogin();}
@@ -607,12 +655,22 @@ function doLogout(){CUR=null;g('pin').value='';g('sl').style.display='flex';g('s
 // ══════════════════════════════════════════
 // NAV
 // ══════════════════════════════════════════
-function goPg(name,btn){
+async function goPg(name,btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
   g('pg-'+name).classList.add('on');btn.classList.add('on');
+  if(name==='crm'||name==='tasks')await refreshCRMData();
 }
 
+async function refreshCRMData(){
+  if(!CUR||WRITE_BUSY.size||document.querySelector('.mo.on')||g('sl').style.display!=='none')return;
+  try{
+    const cats=await sGet('off_crm_categories','?order=name,id.asc');
+    if(WRITE_BUSY.size||document.querySelector('.mo.on'))return;
+    CRM_CATEGORIES=cats;renderCRM();
+  }catch(e){toast('⚠️ Catégories non actualisées : '+e.message);}
+}
+window.addEventListener('focus',refreshCRMData);
 function taskAssignedTo(t,id){
   const w=Array.isArray(t.who)?t.who:[t.who];
   return w.includes(id);
@@ -652,7 +710,7 @@ function renderHome(){
   const days=wkdays(WK),now=td(),wn=wknum(days[0]);
   const ap=PROJS.filter(p=>p.missions.some(m=>!mDone(m))).length;
   const bl=PROJS.reduce((a,p)=>a+p.missions.filter(m=>m.mstatus==='bloque').length,0);
-  const pr=PARTS.filter(p=>p.nextcontact&&p.nextcontact<=now&&p.pipeline!=='actif').length;
+  const pr=PARTS.filter(p=>due(p,now)).length;
   const wp=PUBS.filter(p=>{const a=days[0].toISOString().slice(0,10),b=days[6].toISOString().slice(0,10);return p.date>=a&&p.date<=b;}).length;
   const helpAlerts=PROJS.flatMap(p=>(p.missions||[]).filter(m=>m.mstatus==='bloque'&&(m.helpNeededFrom||m.blocker)===CUR).map(m=>({project:p.name,text:m.text,note:m.helpNote||m.note||''})));
   const cal=days.map((d,i)=>{
@@ -677,7 +735,7 @@ function renderHome(){
           const who=(Array.isArray(t.who)?t.who:[t.who]).map(id=>MEMBERS.find(m=>m.id===id)?.emoji||'').join('');
           return`<div class="trow"><div class="tck${dn2?' dn':''}" onclick="togT('${t.id}','${ds}')">${dn2?'✓':''}</div><div class="ttx${dn2?' dn':''}">${t.name} <span style="font-size:12px">${who}</span></div><div class="tact"><button onclick="openEditTask('${t.id}')">✏️</button><button onclick="delTask('${t.id}')">×</button></div></div>`;
         }).join('')}
-        ${pb.map(p=>{const st=COMST[p.status]||COMST.idee;return`<div class="trow"><span>${PKI[p.park||'jungle']}</span><div class="ttx">${p.name}</div><span style="font-size:11px;color:${st.c}">${st.l}</span></div>`;}).join('')}
+        ${pb.map(p=>{const st=COMST[p.status]||COMST.idee;return`<div class="trow"><span>${PKI[p.park||'jungle']}</span><div class="ttx">${esc(p.name)}</div><span style="font-size:11px;color:${st.c}">${st.l}</span></div>`;}).join('')}
         <button class="btn btn-g btn-xs" style="width:100%;margin-top:8px" onclick="openTaskDate('${ds}')">+ Tâche</button>
       </div>
     </div>`;
@@ -775,11 +833,9 @@ function renderList(c){
 }
 
 async function togT(id,ds){
-  const k=id+'_'+ds;TS[k]=!TS[k];
-  localStorage.setItem('jp_ts',JSON.stringify(TS));
-  renderHome();renderTasks();
-  // Sauvegarder dans Supabase pour partage entre membres
-  await sSave('off_task_states',{id:k,task_id:id,date_str:ds,done:TS[k]||false});
+  const k=id+'_'+ds, done=!TS[k];
+  if(!await sSave('off_task_states',{id:k,task_id:id,date_str:ds,done}))return;
+  TS[k]=done;renderHome();renderTasks();
 }
 
 // ── TASK MODAL ──
@@ -803,6 +859,7 @@ function setTtype(v){
   g('tbtn-exc').className='btn '+(r?'btn-g':'btn-p');
 }
 function openAddTask(){
+  delete DRAFT_IDS.task;
   g('mt-ttl').textContent='Nouvelle tâche';g('t-id').value='';
   g('t-name').value='';g('t-note').value='';
   g('t-day').value='0';g('t-freq').value='hebdo';g('t-cat').value='autre';
@@ -818,25 +875,24 @@ function openEditTask(id){
   else{g('t-day').value=t.day||'0';g('t-freq').value=t.freq||'hebdo';}
   buildWho(t.who);om('mo-task');
 }
-function saveTask(){
+async function saveTask(){
   const name=g('t-name').value.trim();
   if(!name){toast('⚠️ Titre obligatoire');return;}
   const eid=g('t-id').value,type=g('t-type').value;
   let data;
   if(type==='exc'){
     const de=g('t-date').value;if(!de){toast('⚠️ Date obligatoire');return;}
-    data={id:eid||uid(),name,type:'exc',dateExc:de,who:getWho(),cat:g('t-cat').value,note:g('t-note').value,day:'',freq:'none',weekRef:0};
+    data={id:eid||draftId('task'),name,type:'exc',dateExc:de,who:getWho(),cat:g('t-cat').value,note:g('t-note').value,day:'',freq:'none',weekRef:0};
   }else{
     const days0=wkdays(0);
-    data={id:eid||uid(),name,type:'rec',who:getWho(),day:g('t-day').value,freq:g('t-freq').value,cat:g('t-cat').value,note:g('t-note').value,weekRef:wknum(days0[0])};
+    data={id:eid||draftId('task'),name,type:'rec',who:getWho(),day:g('t-day').value,freq:g('t-freq').value,cat:g('t-cat').value,note:g('t-note').value,weekRef:wknum(days0[0])};
   }
-  if(eid){const i=TASKS.findIndex(x=>x.id===eid);if(i>=0)TASKS[i]=data;}else TASKS.push(data);
-  cm('mo-task');renderHome();renderTasks();
-  dbTask(data).then(ok=>toast(ok?'✅ Tâche sauvegardée':'❌ Erreur'));
+  if(!await dbTask(data))return;
+  updateRow(TASKS,data);cm('mo-task');renderHome();renderTasks();toast('✅ Tâche sauvegardée');
 }
-function delTask(id){
+async function delTask(id){
   if(!confirm('Supprimer ?'))return;
-  sDel('off_taches',id);TASKS=TASKS.filter(x=>x.id!==id);
+  if(!await sDel('off_taches',id))return;TASKS=TASKS.filter(x=>x.id!==id);
   renderHome();renderTasks();toast('🗑 Tâche supprimée');
 }
 
@@ -858,7 +914,7 @@ function renderProjs(c){
     html+=`<div class="pcard${isProjOpen(p.id)?' op':''}" id="pc${p.id}" style="border-left-color:${pr.c}">
       <div class="pcard-hd" onclick="toggleProj('${p.id}')">
         <div style="flex:1;min-width:0">
-          <div class="pnm">${p.name}</div>
+          <div class="pnm">${esc(p.name)}</div>
           <div class="pmeta">${who?who.emoji+' '+who.prenom:''} · ${dn}/${p.missions.length} missions${bl?` · <b style="color:var(--rd)">⚠️${bl}</b>`:''}</div>
         </div>
         ${bl?'<span class="tag tag-rd">⚠️</span>':''}
@@ -880,11 +936,11 @@ function renderMissions(p){
     const isDn=mDone(m), isCur=currentIdx===mi && !isDn;
     const st=MST[m.mstatus||'en_cours']||MST.en_cours;
     const helpTo=(m.helpNeededFrom||m.blocker||'');
-    const contacts=m.projectContacts||[];
+    const contacts=Array.isArray(m.projectContacts)?m.projectContacts:[];
     return `<div class="miss${isDn?' dn':isCur?' act':''}" style="${isCur?'border-color:rgba(47,111,237,.25);box-shadow:inset 0 0 0 1px rgba(47,111,237,.08)':''}">
       <div class="miss-hd">
         <div class="mn ${isDn?'mn-dn':'mn-act'}">${isDn?'✓':(mi+1)}</div>
-        <div class="mx">${m.text}${isCur?`<span class="tag tag-ac" style="margin-left:6px">En cours</span>`:''}</div>
+        <div class="mx">${esc(m.text)}${isCur?`<span class="tag tag-ac" style="margin-left:6px">En cours</span>`:''}</div>
         ${isDn&&m.date?`<span style="font-size:10px;color:var(--t3)">✓ ${m.date}</span>`:''}
       </div>
       <div class="mctrl">
@@ -892,43 +948,18 @@ function renderMissions(p){
         <input class="mdate" type="date" value="${m.targetDate||''}" onchange="setMF('${p.id}','${m.id}','targetDate',this.value)">
         ${!isDn?`<button class="bdone" onclick="compM('${p.id}','${m.id}')">Fait ✓</button>`:`<button class="breopen" onclick="reopenM('${p.id}','${m.id}')">↩ Rouvrir</button>`}
       </div>
-      <textarea class="mnote" placeholder="📝 Note mission, retour, avancée..." onchange="setMF('${p.id}','${m.id}','note',this.value)">${m.note||''}</textarea>
+      <textarea class="mnote" placeholder="📝 Note mission, retour, avancée..." onchange="setMF('${p.id}','${m.id}','note',this.value)">${esc(m.note||'')}</textarea>
       <div style="padding-left:34px;margin-top:8px">
         <div style="font-size:11px;color:var(--t2);margin-bottom:6px;font-weight:700">Blocage / aide</div>
         <div class="fr">
           <div><label>Besoin de</label><select onchange="setMissionHelp('${p.id}','${m.id}','helpNeededFrom',this.value)"><option value="">—</option>${MEMBERS.map(x=>`<option value="${x.id}"${helpTo===x.id?' selected':''}>${x.emoji} ${x.prenom}</option>`).join('')}</select></div>
-          <div><label>Note blocage</label><input type="text" value="${m.helpNote||''}" oninput="setMissionHelp('${p.id}','${m.id}','helpNote',this.value)" placeholder="Ex : besoin validation devis"></div>
+          <div><label>Note blocage</label><input type="text" value="${esc(m.helpNote||'')}" onchange="setMissionHelp('${p.id}','${m.id}','helpNote',this.value)" placeholder="Ex : besoin validation devis"></div>
         </div>
       </div>
       <div style="padding-left:34px;margin-top:10px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:11px;color:var(--t2);font-weight:700">Contacts liés au projet</div><button class="btn btn-g btn-xs" onclick="addProjectContact('${p.id}','${m.id}')">+ Contact</button></div>
-        ${contacts.length?contacts.map((ct,ci)=>`<div class="proj-contact">
-          <div class="fr">
-            <div><label>Structure</label><input type="text" value="${ct.structure||''}" oninput="setMissionContactField('${p.id}','${m.id}',${ci},'structure',this.value)"></div>
-            <div><label>Statut</label><select onchange="setMissionContactField('${p.id}','${m.id}',${ci},'status',this.value)">
-              <option value="a_contacter"${(ct.status||'a_contacter')==='a_contacter'?' selected':''}>À contacter</option>
-              <option value="attente"${ct.status==='attente'?' selected':''}>En attente</option>
-              <option value="relance"${ct.status==='relance'?' selected':''}>Relancé</option>
-              <option value="positif"${ct.status==='positif'?' selected':''}>Positif</option>
-              <option value="negatif"${ct.status==='negatif'?' selected':''}>Négatif</option>
-              <option value="autre"${ct.status==='autre'?' selected':''}>Autre</option>
-            </select></div>
-          </div>
-          <div class="fr">
-            <div><label>Prénom</label><input type="text" value="${ct.prenom||''}" oninput="setMissionContactField('${p.id}','${m.id}',${ci},'prenom',this.value)"></div>
-            <div><label>Nom</label><input type="text" value="${ct.nom||''}" oninput="setMissionContactField('${p.id}','${m.id}',${ci},'nom',this.value)"></div>
-          </div>
-          <div class="fr">
-            <div><label>Téléphone</label><input type="text" value="${ct.tel||''}" oninput="setMissionContactField('${p.id}','${m.id}',${ci},'tel',this.value)"></div>
-            <div><label>Mail</label><input type="email" value="${ct.email||''}" oninput="setMissionContactField('${p.id}','${m.id}',${ci},'email',this.value)"></div>
-          </div>
-          <div class="fr">
-            <div><label>Dernier rappel</label><input type="date" value="${ct.lastContact||''}" onchange="setMissionContactField('${p.id}','${m.id}',${ci},'lastContact',this.value)"></div>
-            <div><label>Prochain rappel</label><input type="date" value="${ct.nextContact||''}" onchange="setMissionContactField('${p.id}','${m.id}',${ci},'nextContact',this.value)"></div>
-          </div>
-          <div class="fi"><label>Note</label><textarea rows="2" oninput="setMissionContactField('${p.id}','${m.id}',${ci},'note',this.value)">${ct.note||''}</textarea></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="font-size:11px;color:var(--t2)">Sauvegarde auto</div><button class="btn btn-d btn-xs" onclick="delProjectContact('${p.id}','${m.id}',${ci})">Supprimer</button></div>
-        </div>`).join(''):`<div style="font-size:12px;color:var(--t3)">Aucun contact lié à cette mission.</div>`}
+         ${contacts.length?contacts.map((ct,ci)=>renderMissionContact(p,m,ct,ci)).join(''):'<div style="font-size:12px;color:var(--t3)">Aucun contact lié à cette mission.</div>'}
+
       </div>
     </div>`;
   }).join('');
@@ -951,6 +982,7 @@ function renderME(){
   });
 }
 function openAddProj(){
+  delete DRAFT_IDS.project;
   g('mp-ttl').textContent='Nouveau projet';PEDIT=null;
   ['p-name','p-dl','p-bgt','p-hrs'].forEach(id=>g(id).value='');
   g('p-prio').value='normale';g('p-cat').value='dem';fillSel('p-who',TASKOWNER!=='all'?TASKOWNER:CUR);
@@ -964,25 +996,24 @@ function openEditProj(id){
   g('p-prio').value=p.priority||'normale';g('p-cat').value=p.cat||'autre';fillSel('p-who',p.who);
   TEMPM=JSON.parse(JSON.stringify(p.missions));renderME();om('mo-proj');
 }
-function saveProj(){
+async function saveProj(){
   try{
     const name=g('p-name').value.trim();
     if(!name){toast('⚠️ Nom obligatoire');return;}
     const data={
-      id:PEDIT||uid(),name,
+      id:PEDIT||draftId('project'),name,
       who:g('p-who').value||'herve',
       cat:g('p-cat').value||'autre',
       priority:g('p-prio').value||'normale',
       deadline:g('p-dl').value||null,
       budget:parseFloat(g('p-bgt').value)||0,
       hEst:parseFloat(g('p-hrs').value)||0,
-      hReal:0,
+      hReal:PEDIT?(PROJS.find(x=>x.id===PEDIT)?.hReal||0):0,
       missions:TEMPM.filter(m=>m.text.trim()),
       depenses:PEDIT?(PROJS.find(x=>x.id===PEDIT)?.depenses||[]):[]
     };
-    if(PEDIT){const i=PROJS.findIndex(x=>x.id===PEDIT);if(i>=0)PROJS[i]=data;}else PROJS.push(data);
-    cm('mo-proj');renderTasks();renderHome();
-    dbProj(data).then(ok=>toast(ok?'✅ Projet sauvegardé':'❌ Erreur sauvegarde'));
+    if(!await dbProj(data))return;updateRow(PROJS,data);
+    cm('mo-proj');renderTasks();renderHome();toast('✅ Projet sauvegardé');
   }catch(err){toast('❌ '+err.message);}
 }
 async function delProj(id){
@@ -993,61 +1024,68 @@ async function delProj(id){
   OPEN_PROJECTS.delete(id);
   renderTasks();renderHome();toast('🗑 Projet supprimé');
 }
-function setMS(pid,mid,v){
-  const p=PROJS.find(x=>x.id===pid);if(!p)return;
-  const m=p.missions.find(x=>x.id===mid);if(!m)return;
-  m.mstatus=v;
-  if(v==='fait'){m.done=true;m.date=td();}
-  if(v!=='bloque')m.helpNeededFrom='';
-  keepProjOpen(pid);renderTasks();renderHome();dbProj(p);
+async function editMission(pid,mid,mutate,refresh=true){
+  const original=PROJS.find(x=>x.id===pid);if(!original)return false;
+  const p=clone(original),m=p.missions.find(x=>x.id===mid);if(!m)return false;
+  if(mutate(m)===false)return false;
+  if(!await dbProj(p))return false;
+  updateRow(PROJS,p);keepProjOpen(pid);if(refresh){renderTasks();renderHome();renderCRM();}
+  return true;
 }
-function setMF(pid,mid,f,v){
-  const p=PROJS.find(x=>x.id===pid);if(!p)return;
-  const m=p.missions.find(x=>x.id===mid);if(!m)return;
-  m[f]=v;renderTasks();renderHome();dbProj(p);
+function setMS(pid,mid,v){return editMission(pid,mid,m=>{m.mstatus=v;m.done=v==='fait';m.date=m.done?td():'';if(v!=='bloque')m.helpNeededFrom='';});}
+function setMF(pid,mid,f,v){return editMission(pid,mid,m=>{m[f]=v;});}
+function setMissionHelp(pid,mid,f,v){return editMission(pid,mid,m=>{m[f]=v;if(f==='helpNeededFrom'&&v){m.mstatus='bloque';m.done=false;m.date='';}});}
+function compM(pid,mid){return setMS(pid,mid,'fait');}
+function reopenM(pid,mid){return setMS(pid,mid,'en_cours');}
+const MCONTACT_STATUS={a_contacter:'À contacter',attente:'En attente',relance:'Relancé',positif:'Positif',negatif:'Négatif',autre:'Autre'};
+function renderMissionContact(p,m,ct,ci){
+  const partner=PARTS.find(x=>x.id===ct.partnerId);
+  const title=partner?partner.name:(ct.structure||'Contact à rattacher');
+  return `<div class="proj-contact">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>${esc(title)}</b>
+    ${partner?`<button class="btn btn-g btn-xs" onclick="openSheet(${arg(partner.id)})">Fiche CRM ↗</button>`:`<button class="btn btn-p btn-xs" onclick="addProjectContact(${arg(p.id)},${arg(m.id)},${ci})">Rattacher au CRM</button>`}</div>
+    ${partner?`<div style="font-size:12px;color:var(--t2)">${[partner.contact,partner.tel,partner.email].filter(Boolean).map(esc).join(' · ')}</div><div style="font-size:12px;color:var(--t2)">Dernier : ${esc(partner.lastcontact||'—')} · Relance : ${esc(partner.nextcontact||'—')}</div>`:`<div style="font-size:12px;color:var(--t2)">Ancienne fiche conservée : ${[ct.prenom,ct.nom,ct.tel,ct.email,ct.lastContact,ct.nextContact].filter(Boolean).map(esc).join(' · ')}</div>`}
+    <div class="fi"><label>Statut dans cette mission</label><select onchange="setMissionContactField(${arg(p.id)},${arg(m.id)},${ci},'status',this.value)">${Object.entries(MCONTACT_STATUS).map(([k,v])=>`<option value="${k}"${(ct.status||'a_contacter')===k?' selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="fi"><label>Note de mission</label><textarea rows="2" onchange="setMissionContactField(${arg(p.id)},${arg(m.id)},${ci},'note',this.value)">${esc(ct.note||'')}</textarea></div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn btn-d btn-xs" onclick="delProjectContact(${arg(p.id)},${arg(m.id)},${ci})">Retirer de la mission</button></div></div>`;
 }
-function setMissionHelp(pid,mid,f,v){
-  const p=PROJS.find(x=>x.id===pid);if(!p)return;
-  const m=p.missions.find(x=>x.id===mid);if(!m)return;
-  m[f]=v; if(f==='helpNeededFrom' && v && m.mstatus!=='bloque') m.mstatus='bloque';
-  keepProjOpen(pid);renderTasks();renderHome();dbProj(p);
+async function addProjectContact(pid,mid,legacyIndex=null){
+  const p=PROJS.find(x=>x.id===pid),m=p?.missions.find(x=>x.id===mid);if(!m)return;
+  LINK_CONTEXT={pid,mid,legacyIndex,legacy:legacyIndex==null?null:clone(m.projectContacts[legacyIndex])};
+  g('link-search').value='';
+  try{const fresh=await sGet('off_partenaires','?order=name,id.asc');PARTS=fresh.map(x=>({...x,crmProjects:x.crm_projects||[],interactions:x.interactions||[]}));}catch(e){toast('⚠️ Liste CRM indisponible : '+e.message);LINK_CONTEXT=null;return;}
+  renderLinkList();om('mo-link');
 }
-function addProjectContact(pid,mid){
-  const p=PROJS.find(x=>x.id===pid);if(!p)return;
-  const m=p.missions.find(x=>x.id===mid);if(!m)return;
-  if(!Array.isArray(m.projectContacts))m.projectContacts=[];
-  m.projectContacts.push({id:uid(),structure:'',prenom:'',nom:'',tel:'',email:'',lastContact:'',nextContact:'',status:'a_contacter',note:''});
-  keepProjOpen(pid);
-  renderTasks();
-  queueProjSave(p,false);
+function renderLinkList(){
+  const q=norm(g('link-search').value),ctx=LINK_CONTEXT;
+  const m=PROJS.find(x=>x.id===ctx?.pid)?.missions.find(x=>x.id===ctx?.mid);
+  const linked=new Set((m?.projectContacts||[]).map(x=>x.partnerId));
+  const results=PARTS.filter(p=>!linked.has(p.id)&&(!q||norm([p.name,p.ville,p.contact,p.email,p.tel].join(' ')).includes(q)));
+  g('link-results').innerHTML=results.length?results.map(p=>`<button class="btn btn-g" style="width:100%;margin-bottom:5px;text-align:left" onclick="linkPartner(${arg(p.id)})">${esc(p.name)}${p.ville?' · '+esc(p.ville):''}</button>`).join(''):'<p style="color:var(--t2)">Aucun contact disponible.</p>';
 }
-function setMissionContactField(pid,mid,ci,f,v){
-  const p=PROJS.find(x=>x.id===pid);if(!p)return;
-  const m=p.missions.find(x=>x.id===mid);if(!m)return;
-  if(!Array.isArray(m.projectContacts)||!m.projectContacts[ci])return;
-  m.projectContacts[ci][f]=v;
-  keepProjOpen(pid);
-  queueProjSave(p,true);
+async function linkPartner(id,ctx=LINK_CONTEXT){
+  if(!ctx||!PARTS.some(p=>p.id===id))return false;
+  const ok=await editMission(ctx.pid,ctx.mid,m=>{
+    const contacts=Array.isArray(m.projectContacts)?m.projectContacts:[];
+    if(contacts.some(x=>x.partnerId===id)){toast('Contact déjà lié à cette mission');return false;}
+    if(ctx.legacyIndex!=null){
+      const old=contacts[ctx.legacyIndex];if(!old||old.partnerId||JSON.stringify(old)!==JSON.stringify(ctx.legacy)){toast('Recharge la mission avant de rattacher.');return false;}
+      contacts[ctx.legacyIndex]={id:old.id||uid(),partnerId:id,status:old.status||'a_contacter',note:old.note||'',legacy:clone(old)};
+    }else contacts.push({id:uid(),partnerId:id,status:'a_contacter',note:''});
+    m.projectContacts=contacts;
+  });
+  if(ok){LINK_CONTEXT=null;cm('mo-link');toast('✅ Contact CRM lié');}
+  return ok;
 }
+function newLinkedPartner(){
+  const ctx=LINK_CONTEXT;if(!ctx)return;
+  cm('mo-link');openAddPart(ctx);
+  if(ctx.legacy){const c=ctx.legacy;g('cp-name').value=c.structure||'';g('cp-contact').value=[c.prenom,c.nom].filter(Boolean).join(' ');g('cp-tel').value=c.tel||'';g('cp-email').value=c.email||'';g('cp-last').value=c.lastContact||'';g('cp-next').value=c.nextContact||'';g('cp-notes').value=c.note||'';}
+}
+function setMissionContactField(pid,mid,ci,f,v){return editMission(pid,mid,m=>{if(!m.projectContacts?.[ci]||!['status','note'].includes(f))return false;m.projectContacts[ci][f]=v;});}
 function delProjectContact(pid,mid,ci){
-  const p=PROJS.find(x=>x.id===pid);if(!p)return;
-  const m=p.missions.find(x=>x.id===mid);if(!m||!Array.isArray(m.projectContacts))return;
-  m.projectContacts.splice(ci,1);
-  keepProjOpen(pid);
-  renderTasks();
-  queueProjSave(p,false);
-}
-function compM(pid,mid){
-  const p=PROJS.find(x=>x.id===pid);if(!p)return;
-  const m=p.missions.find(x=>x.id===mid);if(!m)return;
-  m.done=true;m.date=td();m.mstatus='fait';
-  keepProjOpen(pid);renderTasks();renderHome();toast('✅ Mission complétée');dbProj(p);
-}
-function reopenM(pid,mid){
-  const p=PROJS.find(x=>x.id===pid);if(!p)return;
-  const m=p.missions.find(x=>x.id===mid);if(!m)return;
-  m.done=false;m.date='';m.mstatus='en_cours';
-  keepProjOpen(pid);renderTasks();renderHome();toast('↩ Mission réouverte');dbProj(p);
+  if(!confirm('Retirer ce contact de la mission ? La fiche CRM sera conservée.'))return;
+  return editMission(pid,mid,m=>{if(!m.projectContacts?.[ci])return false;m.projectContacts.splice(ci,1);});
 }
 
 // ══════════════════════════════════════════
@@ -1056,8 +1094,7 @@ function reopenM(pid,mid){
 function renderCRM(){
   const el=g('pg-crm');if(!el)return;
   const now=td();
-  if(!window.crmCats)window.crmCats=['Sou des Écoles','CE / Comité','Club Sportif','Hôtel / Camping','Crèche / IME','Centres sociaux','Partenariat','Autre'];
-  const cats=window.crmCats;
+  const cats=categories();
   const crmInteractionFilters=[
     {id:'all',label:'Toutes actions'},
     {id:'tombolas',label:'🎟 Tombolas'},
@@ -1068,8 +1105,8 @@ function renderCRM(){
     {id:'visite_groupe',label:'👥 Visite groupe'}
   ];
   let data=PARTS.filter(p=>{
-    if(TFILT==='late' && !(p.nextcontact&&p.nextcontact<=now&&p.pipeline!=='actif')) return false;
-    if(TFILT!=='all' && TFILT!=='late' && p.cat!==TFILT) return false;
+    if(TFILT==='late' && !(due(p,now))) return false;
+    if(TFILT!=='all' && TFILT!=='late' && norm(p.cat)!==norm(TFILT)) return false;
 
     const inters=Array.isArray(p.interactions)?p.interactions:[];
     if(CRMITFILT==='tombolas'){
@@ -1079,19 +1116,19 @@ function renderCRM(){
     }
 
     if(CSEARCH){
-      const q=CSEARCH.toLowerCase();
-      const hay=[p.name,p.ville,p.contact,p.email,p.tel,p.notes].filter(Boolean).join(' ').toLowerCase();
+      const q=norm(CSEARCH);
+      const hay=norm([p.name,p.ville,p.contact,p.email,p.tel,p.notes].filter(Boolean).join(' '));
       if(!hay.includes(q)) return false;
     }
     return true;
   });
 
   el.innerHTML=`<div class="row-hd"><div class="pgtitle"><em>🤝</em> CRM</div><button class="btn btn-p btn-sm" onclick="openAddPart()">+ Contact</button></div>
-    <div class="fi"><input type="search" placeholder="🔍 Rechercher..." value="${CSEARCH}" oninput="CSEARCH=this.value;renderCRM()"></div>
+    <div class="fi"><input type="search" placeholder="🔍 Rechercher..." value="${esc(CSEARCH)}" id="crm-search" oninput="CSEARCH=this.value;const pos=this.selectionStart;renderCRM();const inp=g('crm-search');inp.focus();try{inp.setSelectionRange(pos,pos)}catch(e){}"></div>
     <div class="fscroll">
       <button class="chip${TFILT==='all'?' on':''}" onclick="TFILT='all';renderCRM()">Tous (${PARTS.length})</button>
       <button class="chip${TFILT==='late'?' on':''}" onclick="TFILT='late';renderCRM()">⚠️ Relances</button>
-      ${cats.map(c=>`<button class="chip${TFILT===c?' on':''}" onclick="TFILT='${c}';renderCRM()">${c}</button>`).join('')}
+      ${cats.map(c=>`<button class="chip${TFILT===c?' on':''}" onclick="TFILT=${arg(c)};renderCRM()">${esc(c)}</button>`).join('')}
       <button onclick="addCRMCat()" style="padding:7px 12px;border-radius:30px;border:2px solid var(--ac);background:none;color:var(--ac);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">+ Catégorie</button>
     </div>
     <div class="fscroll" style="margin-top:-4px">
@@ -1099,15 +1136,15 @@ function renderCRM(){
     </div>
     ${!data.length?'<div style="text-align:center;padding:30px;color:var(--t3)">Aucun contact</div>':data.map(p=>{
       const pip=PIPE[p.pipeline]||PIPE.prospect;
-      const late=p.nextcontact&&p.nextcontact<=now&&p.pipeline!=='actif';
+      const late=due(p,now);
       const inters=Array.isArray(p.interactions)?p.interactions:[];
       const hasTombola=inters.some(x=>x.type==='tombola_donnee'||x.type==='tombola_retour');
       const lastInter=inters.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];
       return`<div class="prow" onclick="openSheet('${p.id}')" style="${late?'border-color:var(--am)':''}">
         <div class="pdot" style="background:${pip.c}"></div>
         <div class="prow-inf">
-          <div class="prowname">${p.name}</div>
-          <div class="prowmeta">${p.cat||''}${p.ville?' · '+p.ville:''}${lastInter?` · ${ITYPE[lastInter.type]?.l||'Interaction'}`:''}</div>
+          <div class="prowname">${esc(p.name)}</div>
+          <div class="prowmeta">${esc(p.cat||'')}${p.ville?' · '+esc(p.ville):''}${lastInter?` · ${ITYPE[lastInter.type]?.l||'Interaction'}`:''}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
             ${hasTombola?'<span class="tag tag-pu">🎟 Tombola</span>':''}
             ${inters.some(x=>x.type==='privatisation')?'<span class="tag tag-am">🎉 Privatisation</span>':''}
@@ -1124,7 +1161,7 @@ function openSheet(id){
   const p=PARTS.find(x=>x.id===id);if(!p)return;
   SHEET=id;const now=td();
   g('sh-nm').textContent=p.name;
-  g('sh-sb').textContent=`${p.cat||''}${p.ville?' · '+p.ville:''} · ${(PIPE[p.pipeline]||PIPE.prospect).l}`;
+  g('sh-sb').textContent=`${esc(p.cat||'')}${p.ville?' · '+esc(p.ville):''} · ${(PIPE[p.pipeline]||PIPE.prospect).l}`;
   const inters=p.interactions||[];
   const stats=Object.keys(ITYPE).map(k=>{
     const its=inters.filter(x=>x.type===k).sort((a,b)=>b.date.localeCompare(a.date));
@@ -1132,17 +1169,18 @@ function openSheet(id){
   }).filter(Boolean);
   g('sh-bd').innerHTML=`
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
-      ${p.contact?`<div class="card"><div style="font-size:10px;color:var(--t2);font-weight:600;text-transform:uppercase;margin-bottom:3px">Contact</div><div style="font-size:14px;font-weight:600">${p.contact}</div></div>`:''}
-      ${p.tel?`<div class="card"><div style="font-size:10px;color:var(--t2);font-weight:600;text-transform:uppercase;margin-bottom:3px">Tél.</div><a href="tel:${p.tel}" style="font-size:14px;font-weight:700;color:var(--ac);text-decoration:none">${p.tel}</a></div>`:''}
-      ${p.email?`<div class="card" style="grid-column:1/-1"><a href="mailto:${p.email}" style="font-size:13px;font-weight:600;color:var(--ac);text-decoration:none;word-break:break-all">${p.email}</a></div>`:''}
+      ${p.contact?`<div class="card"><div style="font-size:10px;color:var(--t2);font-weight:600;text-transform:uppercase;margin-bottom:3px">Contact</div><div style="font-size:14px;font-weight:600">${esc(p.contact)}</div></div>`:''}
+      ${p.tel?`<div class="card"><div style="font-size:10px;color:var(--t2);font-weight:600;text-transform:uppercase;margin-bottom:3px">Tél.</div><a href="tel:${esc(p.tel)}" style="font-size:14px;font-weight:700;color:var(--ac);text-decoration:none">${esc(p.tel)}</a></div>`:''}
+      ${p.email?`<div class="card" style="grid-column:1/-1"><a href="mailto:${esc(p.email)}" style="font-size:13px;font-weight:600;color:var(--ac);text-decoration:none;word-break:break-all">${esc(p.email)}</a></div>`:''}
     </div>
-    ${p.notes?`<div style="font-size:13px;color:var(--t2);background:var(--s2);padding:12px;border-radius:10px;margin-bottom:14px;line-height:1.5">${p.notes}</div>`:''}
+    ${p.notes?`<div style="font-size:13px;color:var(--t2);background:var(--s2);padding:12px;border-radius:10px;margin-bottom:14px;line-height:1.5">${esc(p.notes)}</div>`:''}
+    ${PROJS.flatMap(pr=>pr.missions.filter(m=>(m.projectContacts||[]).some(c=>c.partnerId===id)).map(m=>`<div style="font-size:12px;color:var(--t2);margin-bottom:6px">📌 ${esc(pr.name)} · ${esc(m.text)}</div>`)).join('')}
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
       <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.5px">📊 Interactions</div>
       <button class="btn btn-p btn-xs" onclick="openAddInter('${id}')">+ Interaction</button>
     </div>
     ${stats.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">${stats.map(s=>`<div class="istat"><div class="istat-lbl" style="color:${s.d.c}">${s.d.l}</div><div class="istat-val">${s.n}<span style="font-size:12px;color:var(--t2);font-weight:400"> ×</span></div><div class="istat-last">Dernière : ${s.last}</div></div>`).join('')}</div>`:'<div style="color:var(--t3);font-size:13px;margin-bottom:12px">Aucune interaction</div>'}
-    ${inters.length?`<div style="max-height:200px;overflow-y:auto;margin-bottom:14px;display:flex;flex-direction:column;gap:4px">${inters.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>{const it=ITYPE[x.type]||ITYPE.autre;return`<div class="irow"><div class="idot" style="background:${it.c}"></div><div style="flex:1"><div style="font-size:13px;font-weight:600">${it.l}</div>${x.notes?`<div style="font-size:11px;color:var(--t2)">${x.notes}</div>`:''}</div><div style="font-size:11px;color:var(--t3)">${x.date}</div><button onclick="delInter('${id}','${x.id}')" style="background:none;border:none;color:var(--rd);font-size:15px;cursor:pointer">×</button></div>`;}).join('')}</div>`:''}
+    ${inters.length?`<div style="max-height:200px;overflow-y:auto;margin-bottom:14px;display:flex;flex-direction:column;gap:4px">${inters.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>{const it=ITYPE[x.type]||ITYPE.autre;return`<div class="irow"><div class="idot" style="background:${it.c}"></div><div style="flex:1"><div style="font-size:13px;font-weight:600">${it.l}</div>${x.notes?`<div style="font-size:11px;color:var(--t2)">${esc(x.notes)}</div>`:''}</div><div style="font-size:11px;color:var(--t3)">${x.date}</div><button onclick="delInter('${id}','${x.id}')" style="background:none;border:none;color:var(--rd);font-size:15px;cursor:pointer">×</button></div>`;}).join('')}</div>`:''}
     <div style="display:flex;gap:8px;margin-top:14px">
       <button class="btn btn-g wf" onclick="openEditPart('${id}')">✏️ Modifier</button>
       <button class="btn btn-d" onclick="delPart('${id}')">🗑</button>
@@ -1150,49 +1188,67 @@ function openSheet(id){
   g('sbg').classList.add('on');setTimeout(()=>g('sheet').classList.add('on'),10);
 }
 function closeSheet(){g('sheet').classList.remove('on');g('sbg').classList.remove('on');}
-function openAddPart(){
+function openAddPart(ctx=null){
+  delete DRAFT_IDS.partner;
+  LINK_CONTEXT=ctx;
   g('mpart-ttl').textContent='Nouveau contact';PAREDIT=null;
   ['cp-id','cp-name','cp-ville','cp-contact','cp-tel','cp-email','cp-notes'].forEach(id=>g(id).value='');
-  g('cp-cat').value='Sou des Écoles';g('cp-pipe').value='prospect';
+  fillCategories();g('cp-pipe').value='prospect';
   g('cp-last').value='';g('cp-next').value='';fillSel('cp-resp',CUR);om('mo-part');
 }
 function openEditPart(id){
+  LINK_CONTEXT=null;
   const p=PARTS.find(x=>x.id===id);if(!p)return;
   closeSheet();PAREDIT=id;g('mpart-ttl').textContent='Modifier contact';
   g('cp-id').value=id;g('cp-name').value=p.name||'';g('cp-ville').value=p.ville||'';
   g('cp-contact').value=p.contact||'';g('cp-tel').value=p.tel||'';g('cp-email').value=p.email||'';
-  g('cp-notes').value=p.notes||'';g('cp-cat').value=p.cat||'Sou des Écoles';
+  g('cp-notes').value=p.notes||'';fillCategories(p.cat||'Sou des Écoles');
   g('cp-pipe').value=p.pipeline||'prospect';g('cp-last').value=p.lastcontact||'';
   g('cp-next').value=p.nextcontact||'';fillSel('cp-resp',p.resp||CUR);om('mo-part');
 }
-function savePart(){
+async function savePart(){
   const name=g('cp-name').value.trim();if(!name){toast('⚠️ Nom obligatoire');return;}
-  const data={id:PAREDIT||uid(),name,cat:g('cp-cat').value,ville:g('cp-ville').value,pipeline:g('cp-pipe').value,contact:g('cp-contact').value,tel:g('cp-tel').value,email:g('cp-email').value,notes:g('cp-notes').value,lastcontact:g('cp-last').value||null,nextcontact:g('cp-next').value||null,resp:g('cp-resp').value,crmProjects:[],interactions:PAREDIT?(PARTS.find(x=>x.id===PAREDIT)?.interactions||[]):[]};
-  if(PAREDIT){const i=PARTS.findIndex(x=>x.id===PAREDIT);if(i>=0)PARTS[i]=data;}else PARTS.push(data);
-  cm('mo-part');renderCRM();dbPart(data).then(ok=>toast(ok?'✅ Contact sauvegardé':'❌ Erreur'));
+  const existing=PARTS.find(x=>x.id===PAREDIT),ctx=LINK_CONTEXT;
+  const data={...(existing||{}),id:PAREDIT||draftId('partner'),name,cat:g('cp-cat').value,ville:g('cp-ville').value.trim(),pipeline:g('cp-pipe').value,contact:g('cp-contact').value.trim(),tel:g('cp-tel').value.trim(),email:g('cp-email').value.trim(),notes:g('cp-notes').value,lastcontact:g('cp-last').value||null,nextcontact:g('cp-next').value||null,resp:g('cp-resp').value,crmProjects:existing?.crmProjects||[],interactions:existing?.interactions||[]};
+  // Refresh only the CRM list before checking duplicates: do not update version tokens
+  // for a currently edited existing row, otherwise stale edits could overwrite newer data.
+  if(!PAREDIT){
+    try{const fresh=await sGet('off_partenaires','?order=name,id.asc');PARTS=fresh.map(p=>({...p,crmProjects:p.crm_projects||[],interactions:p.interactions||[]}));}
+    catch(e){return writeError(e);}
+  }
+  const duplicates=duplicateParts(data);
+  if(duplicates.length&&(!existing||norm(existing.name)!==norm(data.name)||norm(existing.email)!==norm(data.email)||existing.tel!==data.tel||norm(existing.ville)!==norm(data.ville))){
+    toast('⚠️ Doublon possible : '+duplicates.map(p=>p.name).join(', ')+' — utilise la fiche existante.',6500);return;
+  }
+  if(!await dbPart(data))return;
+  updateRow(PARTS,data);LINK_CONTEXT=null;cm('mo-part');renderCRM();renderTasks();renderHome();toast('✅ Contact sauvegardé');
+  if(ctx){LINK_CONTEXT=ctx;if(!await linkPartner(data.id,ctx)){om('mo-link');renderLinkList();toast('Contact CRM sauvegardé. Liaison non enregistrée : réessaie.',6500);}}
 }
-function delPart(id){
-  if(!confirm('Supprimer ?'))return;
-  sDel('off_partenaires',id);PARTS=PARTS.filter(x=>x.id!==id);
-  closeSheet();renderCRM();toast('🗑 Supprimé');
+async function delPart(id){
+  if(PROJS.some(p=>p.missions.some(m=>(m.projectContacts||[]).some(c=>c.partnerId===id)))){toast('⚠️ Contact lié à une mission : retire d’abord les liens.');return;}
+  if(!confirm('Supprimer ce contact CRM ?'))return;
+  if(!await sDel('off_partenaires',id))return;PARTS=PARTS.filter(x=>x.id!==id);
+  closeSheet();renderCRM();renderHome();renderTasks();toast('🗑 Supprimé');
 }
+
 function openAddInter(pid){
+  delete DRAFT_IDS.interaction;
   g('inter-pid').value=pid;g('inter-type').value='tombola_donnee';
   g('inter-date').value=td();g('inter-val').value='';g('inter-note').value='';om('mo-inter');
 }
-function saveInter(){
+async function saveInter(){
   const date=g('inter-date').value;if(!date){toast('⚠️ Date obligatoire');return;}
-  const pid=g('inter-pid').value,p=PARTS.find(x=>x.id===pid);if(!p)return;
-  if(!p.interactions)p.interactions=[];
-  const data={id:uid(),type:g('inter-type').value,date,montant:g('inter-val').value,notes:g('inter-note').value};
-  p.interactions.push(data);if(!p.lastcontact||date>p.lastcontact)p.lastcontact=date;
-  cm('mo-inter');openSheet(pid);dbPart(p).then(ok=>toast(ok?'✅ Interaction enregistrée':'❌ Erreur'));
+  const pid=g('inter-pid').value,original=PARTS.find(x=>x.id===pid);if(!original)return;
+  const p=clone(original);p.interactions=p.interactions||[];
+  p.interactions.push({id:draftId('interaction'),type:g('inter-type').value,date,montant:g('inter-val').value,notes:g('inter-note').value});
+  if(!p.lastcontact||date>p.lastcontact)p.lastcontact=date;
+  if(!await dbPart(p))return;updateRow(PARTS,p);cm('mo-inter');openSheet(pid);renderCRM();renderHome();renderTasks();toast('✅ Interaction enregistrée');
 }
-function delInter(pid,iid){
+async function delInter(pid,iid){
   if(!confirm('Supprimer ?'))return;
-  const p=PARTS.find(x=>x.id===pid);if(!p)return;
-  p.interactions=(p.interactions||[]).filter(x=>x.id!==iid);
-  openSheet(pid);dbPart(p);toast('🗑 Supprimé');
+  const original=PARTS.find(x=>x.id===pid);if(!original)return;
+  const p=clone(original);p.interactions=(p.interactions||[]).filter(x=>x.id!==iid);
+  if(!await dbPart(p))return;updateRow(PARTS,p);openSheet(pid);renderCRM();renderHome();toast('🗑 Supprimé');
 }
 
 // ══════════════════════════════════════════
@@ -1302,7 +1358,7 @@ function buildCom(){
                     <span style="font-size:16px">${PKI[p.park||'jungle']}</span>
                     ${plats?`<span style="font-size:13px">${plats}</span>`:''}
                     <div style="flex:1;min-width:0">
-                      <div class="pub-nm">${p.name}</div>
+                      <div class="pub-nm">${esc(p.name)}</div>
                       <div class="pub-meta">${p.resp||''}${p.date?' · '+p.date:''}</div>
                     </div>
                     <button class="pub-edit" onclick="openEditPub('${p.id}')">✏️</button>
@@ -1342,11 +1398,11 @@ function buildCom(){
         <div><span class="daylbl" style="${isT?'color:var(--ac)':''}">${DF[i]}</span> <span style="font-size:11px;color:var(--t2)">${fmt(d)}</span>${dp.length?` <span class="tag tag-ac">${dp.length}</span>`:''}</div>
         <button class="btn btn-g btn-xs" onclick="openPubDate('${dstr}')">+</button>
       </div>
-      ${dp.length?`<div style="padding:0 14px 10px">${dp.map(p=>{const st=COMST[p.status]||COMST.idee;const plats=(p.platforms||[]).map(pl=>PLI[pl]||'').join('');return`<div class="pubrow"><div class="pub-top"><span style="font-size:16px">${PKI[p.park||'jungle']}</span>${plats?`<span style="font-size:13px">${plats}</span>`:''}<div style="flex:1;min-width:0"><div class="pub-nm">${p.name}</div><div class="pub-meta">${p.resp||''}${p.date?' · '+p.date:''}</div></div><button class="pub-edit" onclick="openEditPub('${p.id}')">✏️</button></div><select class="pub-st" style="color:${st.c}" onchange="setPubSt('${p.id}',this.value)">${Object.entries(COMST).map(([k,v])=>`<option value="${k}"${p.status===k?' selected':''}>${v.l}</option>`).join('')}</select></div>`;}).join('')}</div>`:''}
+      ${dp.length?`<div style="padding:0 14px 10px">${dp.map(p=>{const st=COMST[p.status]||COMST.idee;const plats=(p.platforms||[]).map(pl=>PLI[pl]||'').join('');return`<div class="pubrow"><div class="pub-top"><span style="font-size:16px">${PKI[p.park||'jungle']}</span>${plats?`<span style="font-size:13px">${plats}</span>`:''}<div style="flex:1;min-width:0"><div class="pub-nm">${esc(p.name)}</div><div class="pub-meta">${p.resp||''}${p.date?' · '+p.date:''}</div></div><button class="pub-edit" onclick="openEditPub('${p.id}')">✏️</button></div><select class="pub-st" style="color:${st.c}" onchange="setPubSt('${p.id}',this.value)">${Object.entries(COMST).map(([k,v])=>`<option value="${k}"${p.status===k?' selected':''}>${v.l}</option>`).join('')}</select></div>`;}).join('')}</div>`:''}
     </div>`;
   }).join('')}`;
 }
-function setPubSt(id,v){const p=PUBS.find(x=>x.id===id);if(!p)return;p.status=v;renderCom();dbPub(p);}
+async function setPubSt(id,v){const original=PUBS.find(x=>x.id===id);if(!original)return;const p={...original,status:v};if(await dbPub(p))updateRow(PUBS,p);renderCom();renderHome();}
 function togPlat(pl){const btn=g('pl-'+pl);if(btn)btn.classList.toggle('on');updPlats();}
 function updPlats(){
   const s=['fb','ig','tk','gb'].filter(pl=>g('pl-'+pl)?.classList.contains('on'));
@@ -1355,6 +1411,7 @@ function updPlats(){
 function resetPlats(){['fb','ig','tk','gb'].forEach(pl=>g('pl-'+pl)?.classList.remove('on'));g('pub-plats').value='[]';}
 function setPlats(arr){resetPlats();(arr||[]).forEach(pl=>g('pl-'+pl)?.classList.add('on'));g('pub-plats').value=JSON.stringify(arr||[]);}
 function openAddPub(ds){
+  delete DRAFT_IDS.publication;
   g('mpub-ttl').textContent='Nouvelle publication';PUBEDIT=null;
   g('pub-name').value='';g('pub-date').value=ds||td();g('pub-park').value='jungle';
   g('pub-st').value='idee';g('pub-desc').value='';resetPlats();fillSel('pub-resp',CUR);om('mo-pub');
@@ -1367,18 +1424,17 @@ function openEditPub(id){
   g('pub-st').value=p.status||'idee';g('pub-desc').value=p.desc||'';
   setPlats(p.platforms||[]);fillSel('pub-resp',p.resp||CUR);om('mo-pub');
 }
-function savePub(){
+async function savePub(){
   const name=g('pub-name').value.trim();if(!name){toast('⚠️ Titre obligatoire');return;}
   let plats=[];try{plats=JSON.parse(g('pub-plats').value||'[]');}catch(e){}
-  const data={id:PUBEDIT||uid(),name,date:g('pub-date').value,park:g('pub-park').value,resp:g('pub-resp').value,status:g('pub-st').value,platforms:plats,desc:g('pub-desc').value,vues:'',likes:'',comments:'',shares:''};
-  if(PUBEDIT){const i=PUBS.findIndex(x=>x.id===PUBEDIT);if(i>=0)PUBS[i]=data;}else PUBS.push(data);
-  cm('mo-pub');renderCom();renderHome();dbPub(data).then(ok=>toast(ok?'✅ Publication sauvegardée':'❌ Erreur'));
+  const data={id:PUBEDIT||draftId('publication'),name,date:g('pub-date').value,park:g('pub-park').value,resp:g('pub-resp').value,status:g('pub-st').value,platforms:plats,desc:g('pub-desc').value,vues:PUBS.find(p=>p.id===PUBEDIT)?.vues||'',likes:PUBS.find(p=>p.id===PUBEDIT)?.likes||'',comments:PUBS.find(p=>p.id===PUBEDIT)?.comments||'',shares:PUBS.find(p=>p.id===PUBEDIT)?.shares||''};
+  if(!await dbPub(data))return;updateRow(PUBS,data);cm('mo-pub');renderCom();renderHome();toast('✅ Publication sauvegardée');
 }
 
 // ══════════════════════════════════════════
 // TEAM
 // ══════════════════════════════════════════
-function openAddMember(){
+async function openAddMember(){
   const prenom=prompt('Prénom ?'); if(!prenom) return;
   const pin=prompt('Code PIN (4 chiffres) ?','0000'); if(pin===null) return;
   const role=prompt('Rôle ?','')||'';
@@ -1386,24 +1442,24 @@ function openAddMember(){
   const c=prompt('Couleur hex ?','#4f8bff')||'#4f8bff';
   const id=prenom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'');
   const m={id,prenom,pin,role,emoji,c,actif:true,ordre:MEMBERS.length+1};
-  MEMBERS.push(m);
-  dbMember(m).then(()=>{renderLogin();renderTeam();renderTasks();toast('✅ Employé ajouté');});
+  if(MEMBERS.some(x=>x.id===id)){toast('Identifiant déjà utilisé');return;}
+  if(!await dbMember(m))return;MEMBERS.push(m);renderLogin();renderTeam();renderTasks();toast('✅ Employé ajouté');
 }
-function editMember(id){
-  const m=MEMBERS.find(x=>x.id===id); if(!m) return;
+async function editMember(id){
+  const original=MEMBERS.find(x=>x.id===id); if(!original) return;const m=clone(original);
   const prenom=prompt('Prénom',m.prenom); if(prenom===null) return;
   const pin=prompt('PIN',m.pin); if(pin===null) return;
   const role=prompt('Rôle',m.role||''); if(role===null) return;
   const emoji=prompt('Emoji',m.emoji||'👤'); if(emoji===null) return;
   const c=prompt('Couleur hex',m.c||'#4f8bff'); if(c===null) return;
   m.prenom=prenom; m.pin=pin; m.role=role; m.emoji=emoji; m.c=c;
-  dbMember(m).then(()=>{renderLogin();renderTeam();renderTasks();toast('✅ Employé modifié');});
+  if(!await dbMember(m))return;updateRow(MEMBERS,m);renderLogin();renderTeam();renderTasks();toast('✅ Employé modifié');
 }
-function disableMember(id){
-  const m=MEMBERS.find(x=>x.id===id); if(!m) return;
+async function disableMember(id){
+  const original=MEMBERS.find(x=>x.id===id); if(!original) return;const m=clone(original);
   if(!confirm('Désactiver cet employé ?')) return;
   m.actif=false;
-  dbMember(m).then(()=>{MEMBERS=MEMBERS.filter(x=>x.id!==id);renderLogin();renderTeam();renderTasks();toast('🗑 Employé désactivé');});
+  if(!await dbMember(m))return;MEMBERS=MEMBERS.filter(x=>x.id!==id);renderLogin();renderTeam();renderTasks();toast('🗑 Employé désactivé');
 }
 function renderTeam(){
   const el=g('pg-team');if(!el)return;
@@ -1433,22 +1489,34 @@ function renderTeam(){
 // ══════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════
-loadMembers().then(()=>{renderLogin();}).catch(()=>{MEMBERS=MEMBERS_FALLBACK.slice();renderLogin();});
-
-function addCRMCat(){
-  const name=(prompt('Nom de la nouvelle catégorie :')||'').trim();
-  if(!name)return;
-  if(!window.crmCats)window.crmCats=[];
-  if(!window.crmCats.includes(name)){
-    window.crmCats.push(name);
-    localStorage.setItem('jp_crm_cats',JSON.stringify(window.crmCats));
+function guardSubmit(fn){
+  let pending=false;
+  return async function(...args){
+    if(pending)return false;
+    pending=true;try{return await fn(...args);}finally{pending=false;}
+  };
+}
+saveTask=guardSubmit(saveTask);saveProj=guardSubmit(saveProj);savePart=guardSubmit(savePart);savePub=guardSubmit(savePub);saveInter=guardSubmit(saveInter);doLogin=guardSubmit(doLogin);
+loadMembers().then(renderLogin).catch(e=>{g('lerr').textContent='Connexion indisponible : '+e.message+'. Actualise la page.';});
+async function persistCategory(name,show=true){
+  name=String(name||'').trim();
+  if(!name||name.length>100){if(show)toast('Nom de catégorie invalide');return false;}
+  if(CRM_CATEGORIES.some(c=>norm(c.name)===norm(name)))return true;
+  const row={id:'cat-'+norm(name),name};
+  if(!await sSave('off_crm_categories',row)){
+    try{CRM_CATEGORIES=await sGet('off_crm_categories','?order=name,id.asc');if(CRM_CATEGORIES.some(c=>norm(c.name)===norm(name)))return true;}catch(e){}
+    return false;
   }
-  renderCRM();
-  toast('Catégorie ajoutée ✓');
+  CRM_CATEGORIES.push(row);
+  if(show){renderCRM();toast('✅ Catégorie partagée');}
+  return true;
+}
+async function addCRMCat(){
+  const name=(prompt('Nom de la nouvelle catégorie :')||'').trim();if(!name)return;
+  if(await persistCategory(name)){renderCRM();fillCategories(name);}
 }
 
-// Charger catégories sauvegardées
-try{const sc=localStorage.getItem('jp_crm_cats');if(sc)window.crmCats=JSON.parse(sc);}catch(e){}
 </script>
 </body>
 </html>
+
