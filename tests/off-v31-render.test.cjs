@@ -1,0 +1,15 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
+const html=fs.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8'),js=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/loadMembers\(\)\.then\(renderLogin\)\.catch\([^\n]*\);/,'');
+const els=new Map();const make=()=>({value:'',innerHTML:'',textContent:'',style:{},classList:{add(){},remove(){},contains(){return false},toggle(){}},addEventListener(){},appendChild(){},focus(){}});
+const document={getElementById(id){if(!els.has(id))els.set(id,make());return els.get(id)},querySelector(){return null},querySelectorAll(){return[]},createElement:make};
+const ctx=vm.createContext({document,window:{addEventListener(){}},console,setTimeout:()=>0,localStorage:{getItem(){return null},removeItem(){}},confirm:()=>true,prompt:()=>'',fetch:async()=>{throw Error('real network forbidden')}});
+vm.runInContext(js,ctx);const run=code=>vm.runInContext(code,ctx);
+run(`CUR='test';TASKOWNER='test';MEMBERS=[{id:'test',prenom:'Test',role:'Test',emoji:'👤',c:'#4f8bff'}];PARTS=[{id:'p1',name:'Mairie & test',cat:'Autre',ville:'Roanne',contact:'Contact',email:'test@example.invalid',tel:'',pipeline:'actif',nextcontact:'2020-01-01',resp:'test',interactions:[],crmProjects:[]}];PROJS=[{id:'pr1',name:'Projet test',who:'test',priority:'normale',cat:'dem',missions:[{id:'m1',text:'Démarchage',type:'crm',mstatus:'en_cours',done:false,projectContacts:[{id:'l1',partnerId:'p1',status:'a_contacter',note:'Note'}]}]}];CRM_CATEGORIES=[{id:'1',name:"Catégorie d'été"}];TASKS=[];PUBS=[];renderLogin();renderHome();renderCRM();renderCom();renderTeam();TTAB='proj';renderTasks();openSheet('p1');fillCategories("Catégorie d'été");`);
+assert.match(els.get('pg-home').innerHTML,/Relances CRM/);
+assert.match(els.get('pg-crm').innerHTML,/Mairie &amp; test/);assert.match(els.get('pg-crm').innerHTML,/2020-01-01/);
+assert.match(els.get('tc').innerHTML,/Fiche CRM/);assert.match(els.get('tc').innerHTML,/Mairie &amp; test/);
+assert.match(els.get('sh-bd').innerHTML,/Projet test/);assert.match(els.get('cp-cat').innerHTML,/Catégorie d&#39;été/);
+run("LINK_CONTEXT={pid:'pr1',mid:'m1',legacyIndex:null};renderLinkList()");
+assert.match(els.get('link-results').innerHTML,/Aucun contact disponible/);
+assert.match(html,/id="mo-link"/);
+console.log('PASS actual render functions: login, home, CRM, projects, sheet, communication, team, category select, link selector');
