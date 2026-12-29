@@ -249,6 +249,96 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
 .proj-contact{padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--s1);margin-top:8px}
 .alertbox{background:#fff4e8;border:1px solid #ffd9a9;border-radius:16px;padding:14px;margin-bottom:14px}
 </style>
+<style id="planning-v32">
+#pg-home,#pg-tasks{max-width:1390px;margin:0 auto;width:100%;padding:clamp(14px,2.4vw,36px)}
+.plan-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 20px}
+.plan-hero h1{font-family:var(--font2);font-size:clamp(26px,3vw,38px);letter-spacing:-1.3px;line-height:1.13}
+.plan-hero p{font-size:13px;color:var(--t2);margin-top:5px}
+.plan-hero .plan-eyebrow{font-size:12px;font-weight:600;text-transform:capitalize;margin:0 0 5px}
+.plan-hero .btn{flex-shrink:0}
+.plan-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.plan-metrics button{background:#fff;text-align:left;border:1px solid var(--bd);border-radius:16px;padding:14px 16px;box-shadow:0 3px 14px #25395b08;min-width:0;color:var(--tx)}
+.plan-metrics strong{display:block;font-family:var(--font2);font-size:27px;line-height:1.15;letter-spacing:-.7px;color:var(--ac)}
+.plan-metrics span{display:block;font-size:12px;color:var(--t2);margin-top:4px;line-height:1.25}
+.plan-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.plan-column{display:grid;gap:16px;min-width:0}
+.plan-panel{padding:18px;background:var(--s1);border:1px solid var(--bd);border-radius:20px;box-shadow:0 8px 26px #1c2a4708;min-width:0}
+.plan-section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.plan-section-head h2{font-family:var(--font2);font-size:19px;letter-spacing:-.4px}
+.plan-section-head h3{font-size:15px;letter-spacing:-.15px}
+.plan-section-head p,.plan-meta{font-size:12px;color:var(--t2);line-height:1.4;overflow-wrap:anywhere}
+.plan-section-head p{margin-top:3px}
+.plan-section-head .btn{flex-shrink:0}
+.plan-nav{display:flex;gap:4px;align-items:center;flex-shrink:0}
+.plan-nav .wkbtn{padding:7px 10px}
+.plan-nav .wkbtn:nth-child(2){font-size:11px}
+.plan-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:22px}
+.plan-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#f7f9fc;border:1px solid transparent;border-radius:12px;padding:8px 1px;color:var(--t2);min-width:0}
+.plan-day span{font-size:10px;font-weight:600;text-transform:uppercase}
+.plan-day strong{font-size:19px;line-height:1;color:var(--tx)}
+.plan-day small{font-size:10px;display:flex;align-items:center;gap:3px;min-height:14px}
+.plan-day i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#7c58d3}
+.plan-day.today{border-color:var(--ac)}
+.plan-day.selected{background:#e8f0ff;border-color:#acc8ff;color:#2156c4}
+.plan-day.selected strong{color:#2156c4}
+.day-heading{padding-top:2px;margin-bottom:4px}
+.plan-row{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #e8edf5;min-width:0}
+.plan-row:last-child{border-bottom:0}
+.plan-check{width:24px;height:24px;border:1.5px solid #c5d1e2;border-radius:8px;background:#fff;flex-shrink:0;color:#fff;font-size:13px;font-weight:700}
+.plan-check.checked{background:#189b70;border-color:#189b70}
+.plan-row-main{flex:1;background:none;border:0;text-align:left;min-width:0;color:var(--tx);display:grid;gap:3px}
+.plan-row-title{font-size:14px;font-weight:600;overflow-wrap:anywhere;line-height:1.35}
+.plan-row.is-done .plan-row-title{text-decoration:line-through;color:var(--t2)}
+.plan-kind{font-size:10px;font-weight:700;color:#41639b;letter-spacing:.1px}
+.plan-row.routine .plan-kind{color:#66758f}
+.plan-row.slot .plan-kind,.plan-row.mission .plan-kind,.plan-row.deadline .plan-kind{color:#7350bd}
+.plan-row.pub .plan-kind{color:#14856b}
+.plan-icon{border:0;background:#f3f6fb;border-radius:9px;color:#51698c;width:30px;height:30px;flex-shrink:0;font-size:17px}
+.plan-dot{width:10px;height:10px;border-radius:50%;background:#9272d9;margin:0 7px;flex-shrink:0}
+.plan-dot.pub{background:#18a87d}
+.plan-empty{font-size:13px;color:var(--t2);padding:18px 4px;line-height:1.5}
+.plan-projects{display:grid;gap:10px}
+.plan-project{border:1px solid #dfe7f3;border-radius:14px;padding:13px;min-width:0;background:#fcfdff}
+.plan-project-main{display:grid;gap:7px;width:100%;text-align:left;background:none;border:0;color:var(--tx)}
+.plan-project-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.plan-project-title{font-size:14px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.plan-priority{font-size:10px;font-weight:700;padding:3px 7px;border-radius:20px;background:#edf3ff;color:#446bb4;flex-shrink:0}
+.plan-priority.critique{background:#fff0f2;color:#b93049}
+.plan-priority.haute{background:#fff4df;color:#975f0b}
+.plan-priority.basse{background:#e9f9f1;color:#14724e}
+.plan-progress-wrap{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--t2);font-variant-numeric:tabular-nums}
+.plan-progress{height:6px;flex:1;display:block;background:#e6edf7;border-radius:99px;overflow:hidden}
+.plan-progress>span{display:block;height:100%;background:#2f6fed;border-radius:99px}
+.plan-next{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.plan-next b{color:#536986;font-weight:600}
+.plan-warning{color:#ba4051!important;font-size:12px;font-weight:600}
+.plan-link{background:none;border:0;color:#2459c3;text-align:left;font-size:12px;font-weight:600;padding:8px 0 0}
+.plan-tabs{max-width:620px}
+.plan-team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:16px}
+.plan-team-card{min-width:0;padding:14px;border:1px solid var(--bd);border-radius:14px}
+.plan-team-card h3{font-size:16px;margin-bottom:4px}
+.plan-team-card h4{font-size:12px;color:var(--t2);margin:14px 0 2px}
+#pg-tasks .pcard .plan-progress{margin:8px 0 4px;max-width:450px}
+#pg-tasks .pnm{white-space:normal;overflow-wrap:anywhere}
+#pg-tasks .pbody{padding:0 14px 14px}
+.mission-schedule{padding:12px;margin-top:10px;background:#f7f8fe;border:1px solid #e1e4f6;border-radius:12px}
+.mission-schedule .plan-section-head{margin-bottom:5px}
+.mission-schedule b{font-size:12px}
+.slot-chip{border:1px solid #dbe1f4;border-radius:9px;background:#fff;color:#5a487e;padding:8px 10px;font-size:12px;text-align:left;width:100%;margin-top:6px;overflow-wrap:anywhere}
+.slot-chip span{float:right}
+.slot-context{padding:12px;background:#eef4ff;border-radius:12px;margin-bottom:14px}
+.slot-context p{font-size:12px;color:var(--t2);margin-top:4px}
+.mission-date label{font-size:9px;margin:0 0 2px}
+.mctrl{align-items:center}
+.plan-list-search{margin:0 0 12px}
+.plan-list-search input{font-size:13px}
+.plan-mobile-focus{display:none}
+button:focus-visible{outline:2px solid #2f6fed;outline-offset:2px}
+@media(min-width:1000px){#sa .nav{left:50%;right:auto;transform:translateX(-50%);width:min(720px,100%);border:1px solid var(--bd);border-bottom:0;border-radius:18px 18px 0 0}.mo{align-items:center;justify-content:center}.mbox{max-width:680px;border-radius:24px}.bar{padding:12px 30px}.plan-team-card{max-width:700px}}
+@media(max-width:860px){.plan-layout{grid-template-columns:1fr}.plan-mobile-focus{display:block;margin:0 0 14px}.plan-mobile-focus .plan-project{padding:12px}.plan-metrics{gap:7px;margin-bottom:12px}.plan-metrics button{padding:10px 8px;border-radius:12px}.plan-metrics strong{font-size:23px}.plan-metrics span{font-size:10px}.plan-panel{padding:14px}.plan-hero{margin-bottom:14px}}
+@media(max-width:390px){.plan-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-nav .wkbtn{padding:5px 7px}.plan-section-head h2{font-size:17px}.plan-hero .btn{padding:9px 12px}.plan-tabs .tab{font-size:11px;padding:8px 3px}.plan-panel{padding:11px}.plan-day span{font-size:9px}.plan-day strong{font-size:17px}}
+</style>
+
 </head>
 <body>
 
@@ -293,7 +383,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
       <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Accueil
     </button>
     <button class="ni" onclick="goPg('tasks',this)">
-      <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Tâches
+      <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Organisation
     </button>
     <button class="ni" onclick="goPg('crm',this)">
       <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>CRM
@@ -306,6 +396,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac)!important;box-sha
     </button>
   </nav>
 </div>
+
+<!-- MODAL CRÉNEAU -->
+<div class="mo" id="mo-slot"><div class="mbox"><div class="mhdrag"></div>
+<div class="mhd"><div class="mtitle">Planifier une mission</div><button class="mcls" onclick="cm('mo-slot')">×</button></div>
+<div class="mbdy"><div class="slot-context"><strong id="slot-title"></strong><p id="slot-project"></p></div>
+<div class="fi"><label for="slot-date">Date de travail *</label><input type="date" id="slot-date"></div>
+<div class="fr"><div><label for="slot-start">Début (optionnel)</label><input type="time" id="slot-start"></div><div><label for="slot-end">Fin (optionnel)</label><input type="time" id="slot-end"></div></div>
+<div class="fi"><label>Participants *</label><div class="who-row" id="slot-people"></div></div>
+<div class="fi"><label for="slot-note">Note du créneau</label><textarea rows="2" id="slot-note" placeholder="Matériel, préparation, rendez-vous…"></textarea></div>
+<button class="btn btn-d btn-sm" id="slot-delete" onclick="deleteWorkSlot()">Retirer ce créneau</button>
+</div><div class="mft"><button class="btn btn-g" onclick="cm('mo-slot')">Annuler</button><button class="btn btn-p" onclick="saveWorkSlot()">Enregistrer</button></div></div></div>
 
 <!-- MODAL TÂCHE -->
 <div class="mo" id="mo-task">
@@ -533,7 +634,7 @@ let OPEN_PROJECTS=new Set();
 // ══════════════════════════════════════════
 const g=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const td=()=>new Date().toISOString().slice(0,10);
+const td=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
 const fmt=d=>d.getDate()+'/'+(d.getMonth()+1);
 function toast(msg,d=2800){
   const el=g('toast');
@@ -658,7 +759,7 @@ function doLogout(){CUR=null;g('pin').value='';g('sl').style.display='flex';g('s
 async function goPg(name,btn){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
-  g('pg-'+name).classList.add('on');btn.classList.add('on');
+  g('pg-'+name).classList.add('on');btn.classList.add('on');window.scrollTo?.(0,0);
   if(name==='crm'||name==='tasks')await refreshCRMData();
 }
 
@@ -676,9 +777,9 @@ function taskAssignedTo(t,id){
   return w.includes(id);
 }
 function projVisibleForFilter(p){
-  return TASKOWNER==='all' || p.who===TASKOWNER || (p.missions||[]).some(m=>(m.helpNeededFrom||m.blocker||'')===TASKOWNER);
+  return TASKOWNER==='all' || p.who===TASKOWNER || (p.missions||[]).some(m=>missionVisible(p,m));
 }
-function setTaskOwner(v){TASKOWNER=v;renderTasks();}
+function setTaskOwner(v){TASKOWNER=v;refreshPlanning();}
 function renderOwnerChips(){
   return `<div class="fscroll" style="margin-bottom:12px">
     <button class="chip${TASKOWNER==='all'?' on':''}" onclick="setTaskOwner('all')">👥 Toute l'équipe</button>
@@ -705,133 +806,170 @@ function mDone(m){return m.done||m.mstatus==='fait';}
 // ══════════════════════════════════════════
 // HOME
 // ══════════════════════════════════════════
+// ══════════════════════════════════════════
+// PILOTAGE : une projection des données existantes, jamais une seconde liste
+// ══════════════════════════════════════════
+let PLAN_DAY=td(), PLAN_SHOW_DONE=false, PLAN_BACKLOG=false, PLAN_SLOT=null, PROJ_SCOPE='active', LIST_SCOPE='open', LIST_QUERY='';
+const dateISO=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const dateLabel=s=>s?new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:s.slice(0,4)!==td().slice(0,4)?'numeric':undefined}):'';
+const memberNames=ids=>[...new Set(ids.filter(Boolean))].map(id=>MEMBERS.find(m=>m.id===id)?.prenom||id).map(esc).join(' · ');
+const taskPeople=t=>Array.isArray(t.who)?t.who:[t.who];
+const slots=m=>Array.isArray(m.workSlots)?m.workSlots:[];
+const missionPeople=(p,m)=>[...new Set([p.who,...(Array.isArray(m.assignees)?m.assignees:[]),...slots(m).flatMap(s=>Array.isArray(s.people)?s.people:[]),m.helpNeededFrom||m.blocker].filter(Boolean))];
+const missionVisible=(p,m,owner=TASKOWNER)=>owner==='all'||missionPeople(p,m).includes(owner);
+const projectActive=p=>!p.missions?.length||p.missions.some(m=>!mDone(m));
+const prRank=p=>({critique:0,haute:1,normale:2,basse:3})[p.priority]??2;
+const sortProjects=(a,b)=>prRank(a)-prRank(b)||(a.deadline||'9999').localeCompare(b.deadline||'9999')||a.name.localeCompare(b.name);
+const nextMission=p=>(p.missions||[]).find(m=>!mDone(m));
+function planEntries(ds,di,wn,owner=TASKOWNER){
+  const entries=[];
+  TASKS.filter(t=>tVis(t,di,ds,wn)&&(owner==='all'||taskAssignedTo(t,owner))).forEach(t=>entries.push({kind:t.type==='rec'?'routine':'task',id:t.id,title:t.name,done:!!TS[t.id+'_'+ds],people:taskPeople(t),task:t,date:ds}));
+  for(const p of PROJS){
+    for(const m of p.missions||[]){
+      if(!missionVisible(p,m,owner))continue;
+      const matches=slots(m).filter(s=>s.date===ds);
+      for(const s of matches){
+        const people=Array.isArray(s.people)&&s.people.length?s.people:[p.who];
+        if(owner!=='all'&&!people.includes(owner))continue;
+        entries.push({kind:'slot',id:s.id,title:m.text,done:!!mDone(m)||!!s.done,people,p,m,s,date:ds});
+      }
+      if(m.targetDate===ds&&(!matches.length||!matches.some(s=>!s.done&&(owner==='all'||(s.people||[p.who]).includes(owner)))))entries.push({kind:'mission',id:m.id,title:m.text,done:!!mDone(m),people:missionPeople(p,m),p,m,date:ds});
+    }
+    if(projectActive(p)&&p.deadline===ds&&(owner==='all'||p.who===owner||p.missions.some(m=>missionVisible(p,m,owner))))entries.push({kind:'deadline',id:p.id,title:p.name,done:false,people:[p.who],p,date:ds});
+  }
+  for(const p of PUBS.filter(p=>p.date===ds&&(owner==='all'||p.resp===owner||!p.resp)))entries.push({kind:'pub',id:p.id,title:p.name,done:p.status==='publie',people:[p.resp],pub:p,date:ds});
+  const order={slot:0,mission:1,deadline:2,task:3,routine:4,pub:5};
+  return entries.sort((a,b)=>order[a.kind]-order[b.kind]||(a.s?.start||'').localeCompare(b.s?.start||''));
+}
+function planWeek(owner=TASKOWNER){
+  const days=wkdays(WK),wn=wknum(days[0]);
+  return days.map((d,i)=>({d,ds:dateISO(d),entries:planEntries(dateISO(d),i,wn,owner)}));
+}
+function selectedPlanDay(week){
+  if(!week.some(x=>x.ds===PLAN_DAY))PLAN_DAY=week.some(x=>x.ds===td())?td():week[0].ds;
+  return week.find(x=>x.ds===PLAN_DAY);
+}
+function refreshPlanning(){renderHome();renderTasks();}
+function movePlanWeek(delta){WK+=delta;PLAN_DAY='';refreshPlanning();}
+function goToday(){WK=0;PLAN_DAY=td();refreshPlanning();}
+function pickPlanDay(ds){PLAN_DAY=ds;refreshPlanning();}
+function navTo(name){const b=[...document.querySelectorAll('.ni')].find(x=>x.getAttribute('onclick')?.includes("'"+name+"'"));if(b)goPg(name,b);}
+function openPlanning(tab='sem'){TTAB=tab;renderTasks();navTo('tasks');}
+function focusProject(pid,mid){
+  const p=PROJS.find(x=>x.id===pid);if(!p)return;
+  if(!projVisibleForFilter(p))TASKOWNER='all';
+  PROJ_SCOPE='all';keepProjOpen(pid);openPlanning('proj');
+  requestAnimationFrame(()=>{const el=g(mid?'mission-'+pid+'-'+mid:'pc'+pid);el?.scrollIntoView?.({behavior:'smooth',block:'center'});el?.focus?.({preventScroll:true});});
+}
+function planRow(e){
+  const {kind,title,done,people,p,m,s,task,date}=e;
+  const meta=memberNames(people);
+  const label={routine:'Routine',task:'Tâche',slot:'Créneau de travail',mission:'Échéance mission',deadline:'Échéance projet',pub:'Communication'}[kind];
+  const check=kind==='slot'?'<button class="plan-check '+(done?'checked':'')+'" '+(mDone(m)?'disabled ':'')+'aria-label="'+(done?'Rouvrir créneau':'Terminer créneau')+'" onclick="toggleWorkSlot('+arg(p.id)+','+arg(m.id)+','+arg(s.id)+')">'+(done?'✓':'')+'</button>':task?'<button class="plan-check '+(done?'checked':'')+'" aria-label="'+(done?'Rouvrir':'Terminer')+'" onclick="togT('+arg(task.id)+','+arg(date)+')">'+(done?'✓':'')+'</button>':m?'<button class="plan-check '+(done?'checked':'')+'" aria-label="'+(done?'Rouvrir mission':'Terminer mission')+'" onclick="'+(done?'reopenM':'compM')+'('+arg(p.id)+','+arg(m.id)+')">'+(done?'✓':'')+'</button>':'<span class="plan-dot '+kind+'"></span>';
+  const open=task?'openEditTask('+arg(task.id)+')':p?'focusProject('+arg(p.id)+(m?','+arg(m.id):'')+')':'openEditPub('+arg(e.pub.id)+')';
+  const times=s?(s.start&&s.end?' · '+esc(s.start)+'–'+esc(s.end):' · horaire à définir'):'';
+  return '<div class="plan-row '+kind+(done?' is-done':'')+'">'+check+'<button class="plan-row-main" onclick="'+open+'"><span class="plan-kind">'+label+times+'</span><span class="plan-row-title">'+esc(title)+'</span><span class="plan-meta">'+[m?esc(p.name):'',meta,task?.note?esc(task.note):'',m?.mstatus==='bloque'?'Bloquée':'',kind==='slot'&&m?.targetDate===date?'Échéance mission ce jour':'',date<td()?dateLabel(date):'',s?.note?esc(s.note):''].filter(Boolean).join(' · ')+'</span></button>'+(s?'<button class="plan-icon" title="Modifier ce créneau" aria-label="Modifier ce créneau" onclick="openWorkSlot('+arg(p.id)+','+arg(m.id)+','+arg(s.id)+')">✎</button>':'<button class="plan-icon" aria-label="Ouvrir" onclick="'+open+'">›</button>')+'</div>';
+}
+function planCalendar(){
+  const week=planWeek(),sel=selectedPlanDay(week);
+  const pending=sel.entries.filter(e=>!e.done),finished=sel.entries.filter(e=>e.done);
+  return '<section class="plan-panel"><div class="plan-section-head"><div><h2>Planning</h2><p>'+dateLabel(week[0].ds)+' – '+dateLabel(week[6].ds)+'</p></div><div class="plan-nav"><button class="wkbtn" aria-label="Semaine précédente" onclick="movePlanWeek(-1)">‹</button><button class="wkbtn" onclick="goToday()">Aujourd’hui</button><button class="wkbtn" aria-label="Semaine suivante" onclick="movePlanWeek(1)">›</button></div></div><div class="plan-week">'+week.map((x,i)=>{const n=x.entries.filter(e=>!e.done).length;const kinds=x.entries.some(e=>!e.done&&['slot','mission','deadline'].includes(e.kind));return '<button class="plan-day '+(x.ds===sel.ds?'selected ':'')+(x.ds===td()?'today':'')+'" aria-pressed="'+(x.ds===sel.ds)+'" onclick="pickPlanDay('+arg(x.ds)+')"><span>'+DF[i].slice(0,3)+'</span><strong>'+x.d.getDate()+'</strong><small>'+n+(kinds?' <i></i>':'')+'</small></button>';}).join('')+'</div><div class="plan-section-head day-heading"><div><h3>'+DF[(sel.d.getDay()+6)%7]+' '+dateLabel(sel.ds)+'</h3><p>'+pending.length+' à faire'+(finished.length?' · '+finished.length+' terminé(s)':'')+'</p></div><button class="btn btn-g btn-sm" onclick="openTaskDate('+arg(sel.ds)+')">+ Tâche</button></div>'+ (pending.length?pending.map(planRow).join(''):'<div class="plan-empty">Aucune action restante ce jour.</div>')+(finished.length?'<button class="plan-link" onclick="PLAN_SHOW_DONE=!PLAN_SHOW_DONE;refreshPlanning()">'+(PLAN_SHOW_DONE?'Masquer':'Afficher')+' les '+finished.length+' actions terminées</button>'+(PLAN_SHOW_DONE?finished.map(planRow).join(''):''):'')+'</section>';
+}
+function projectSummary(p){
+  const ms=p.missions||[],dn=ms.filter(mDone).length,n=nextMission(p),blocked=ms.filter(m=>!mDone(m)&&m.mstatus==='bloque').length;
+  const people=[p.who,...ms.filter(m=>!mDone(m)).flatMap(m=>missionPeople(p,m))];
+  const overdue=projectActive(p)&&p.deadline&&p.deadline<td();
+  const nextDate=n?.targetDate?dateLabel(n.targetDate):'';
+  const upcoming=n?slots(n).filter(s=>!s.done&&s.date>=td()).sort((a,b)=>a.date.localeCompare(b.date))[0]:null;
+  return '<div class="plan-project"><button class="plan-project-main" onclick="focusProject('+arg(p.id)+(n?','+arg(n.id):'')+')"><span class="plan-project-top"><span class="plan-project-title">'+esc(p.name)+'</span><span class="plan-priority '+esc(p.priority||'normale')+'">'+esc(p.priority||'normale')+'</span></span><span class="plan-meta">'+memberNames(people)+(p.deadline?' · <span class="'+(overdue?'plan-warning':'')+'">Échéance '+dateLabel(p.deadline)+'</span>':'')+'</span><span class="plan-progress-wrap"><span class="plan-progress"><span style="width:'+(ms.length?Math.round(dn/ms.length*100):0)+'%"></span></span><span>'+dn+'/'+ms.length+'</span></span><span class="plan-next">'+(n?'<b>Prochaine étape</b> · '+esc(n.text):'Aucune étape définie')+'</span>'+(blocked?'<span class="plan-warning">'+blocked+' mission(s) bloquée(s)</span>':'')+(upcoming?'<span class="plan-meta">Créneau : '+dateLabel(upcoming.date)+'</span>':nextDate?'<span class="plan-meta '+(n.targetDate<td()?'plan-warning':'')+'">Échéance étape : '+nextDate+'</span>':'<span class="plan-meta">Étape à planifier</span>')+'</button>'+(n?'<button class="plan-link" onclick="openWorkSlot('+arg(p.id)+','+arg(n.id)+')">+ Planifier une étape</button>':'')+'</div>';
+}
+function backlogPanel(){
+  const now=td(),older=TASKS.filter(t=>t.type==='exc'&&t.dateExc&&t.dateExc<now&&!TS[t.id+'_'+t.dateExc]&&(TASKOWNER==='all'||taskAssignedTo(t,TASKOWNER))).sort((a,b)=>b.dateExc.localeCompare(a.dateExc));
+  const overdue=PROJS.filter(p=>projVisibleForFilter(p)).flatMap(p=>(p.missions||[]).filter(m=>missionVisible(p,m)&&!mDone(m)&&m.targetDate&&m.targetDate<now).map(m=>({p,m})));
+  const pastSlots=PROJS.flatMap(p=>(p.missions||[]).filter(m=>!mDone(m)).flatMap(m=>slots(m).filter(s=>!s.done&&s.date<now&&(TASKOWNER==='all'||(s.people||[p.who]).includes(TASKOWNER))).map(s=>({p,m,s}))));
+  return '<section class="plan-panel plan-backlog"><div class="plan-section-head"><div><h2>À revoir</h2><p>Anciennes échéances non clôturées, sans présumer qu’elles sont en retard.</p></div><button class="btn btn-g btn-sm" onclick="PLAN_BACKLOG=!PLAN_BACKLOG;refreshPlanning()">'+(PLAN_BACKLOG?'Réduire':'Voir')+' '+(older.length+overdue.length+pastSlots.length)+'</button></div>'+(PLAN_BACKLOG?(older.map(t=>planRow({kind:'task',title:t.name,task:t,date:t.dateExc,people:taskPeople(t),done:false})).join('')+overdue.map(({p,m})=>planRow({kind:'mission',title:m.text,p,m,date:m.targetDate,people:missionPeople(p,m),done:false})).join('')+pastSlots.map(({p,m,s})=>planRow({kind:'slot',title:m.text,p,m,s,date:s.date,people:s.people||[p.who],done:false})).join('')||'<div class="plan-empty">Rien à revoir.</div>'):'')+'</section>';
+}
 function renderHome(){
   const el=g('pg-home');if(!el)return;
-  const days=wkdays(WK),now=td(),wn=wknum(days[0]);
-  const ap=PROJS.filter(p=>p.missions.some(m=>!mDone(m))).length;
-  const bl=PROJS.reduce((a,p)=>a+p.missions.filter(m=>m.mstatus==='bloque').length,0);
-  const pr=PARTS.filter(p=>due(p,now)).length;
-  const wp=PUBS.filter(p=>{const a=days[0].toISOString().slice(0,10),b=days[6].toISOString().slice(0,10);return p.date>=a&&p.date<=b;}).length;
-  const helpAlerts=PROJS.flatMap(p=>(p.missions||[]).filter(m=>m.mstatus==='bloque'&&(m.helpNeededFrom||m.blocker)===CUR).map(m=>({project:p.name,text:m.text,note:m.helpNote||m.note||''})));
-  const cal=days.map((d,i)=>{
-    const ds=d.toISOString().slice(0,10),isT=ds===now;
-    const ts=TASKS.filter(t=>tVis(t,i,ds,wn) && (TASKOWNER==='all' || taskAssignedTo(t,TASKOWNER)));
-    const pb=PUBS.filter(p=>p.date===ds);
-    if(!isT&&!ts.length&&!pb.length)return'';
-    const dn=ts.filter(t=>TS[t.id+'_'+ds]).length;
-    return`<div class="wday${isT?' op':''}" id="hw${i}">
-      <div class="wday-hd${isT?' tod':''}" onclick="g('hw${i}').classList.toggle('op')">
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="wday-name" style="${isT?'color:var(--ac)':''}">${DF[i]}</span>
-          <span class="wday-date">${fmt(d)}</span>
-          ${ts.length?`<span class="tag tag-${dn===ts.length?'gr':'am'}">${dn}/${ts.length}</span>`:''}
-          ${pb.length?`<span class="tag tag-ac">${pb.length}📣</span>`:''}
-        </div>
-        <span class="chev">▶</span>
-      </div>
-      <div class="wday-bd">
-        ${ts.map(t=>{
-          const k=t.id+'_'+ds,dn2=!!TS[k];
-          const who=(Array.isArray(t.who)?t.who:[t.who]).map(id=>MEMBERS.find(m=>m.id===id)?.emoji||'').join('');
-          return`<div class="trow"><div class="tck${dn2?' dn':''}" onclick="togT('${t.id}','${ds}')">${dn2?'✓':''}</div><div class="ttx${dn2?' dn':''}">${t.name} <span style="font-size:12px">${who}</span></div><div class="tact"><button onclick="openEditTask('${t.id}')">✏️</button><button onclick="delTask('${t.id}')">×</button></div></div>`;
-        }).join('')}
-        ${pb.map(p=>{const st=COMST[p.status]||COMST.idee;return`<div class="trow"><span>${PKI[p.park||'jungle']}</span><div class="ttx">${esc(p.name)}</div><span style="font-size:11px;color:${st.c}">${st.l}</span></div>`;}).join('')}
-        <button class="btn btn-g btn-xs" style="width:100%;margin-top:8px" onclick="openTaskDate('${ds}')">+ Tâche</button>
-      </div>
-    </div>`;
-  }).join('');
-  el.innerHTML=`
-    ${helpAlerts.length?`<div class="alertbox"><div style="font-family:var(--font2);font-weight:800;margin-bottom:6px">⚠️ Besoin de toi</div>${helpAlerts.map(a=>`<div style="font-size:13px;margin-top:6px"><b>${a.project}</b> · ${a.text}${a.note?`<div style="color:var(--t2);margin-top:2px">${a.note}</div>`:''}</div>`).join('')}</div>`:''}
-    <div style="margin-bottom:16px">
-      <div class="pgtitle">Bonjour <em>${MEMBERS.find(x=>x.id===CUR)?.prenom||''}</em> 👋</div>
-      <div style="font-size:13px;color:var(--t2)">${new Date().toLocaleDateString('fr',{weekday:'long',day:'numeric',month:'long'})}</div>
-    </div>
-    <div class="kgrid">
-      <div class="kpi"><div class="kv" style="color:var(--ac)">${ap}</div><div class="kl">Projets actifs</div></div>
-      <div class="kpi"><div class="kv" style="color:${bl>0?'var(--rd)':'var(--gr)'}">${bl}</div><div class="kl">Bloquées</div></div>
-      <div class="kpi"><div class="kv" style="color:var(--am)">${pr}</div><div class="kl">Relances CRM</div></div>
-      <div class="kpi"><div class="kv" style="color:var(--ac)">${wp}</div><div class="kl">Pubs sem.</div></div>
-    </div>
-    <div class="row-hd">
-      <div class="sh" style="margin:0">📅 Semaine</div>
-      <div style="display:flex;align-items:center;gap:6px">
-        <button class="wkbtn" onclick="WK--;renderHome()">‹</button>
-        <span style="font-size:12px;color:var(--t2)">${fmt(days[0])} – ${fmt(days[6])}</span>
-        <button class="wkbtn" onclick="WK++;renderHome()">›</button>
-      </div>
-    </div>
-    <div class="wcal">${cal||'<div style="text-align:center;padding:30px;color:var(--t3)">Aucune tâche cette semaine</div>'}</div>`;
+  const week=planWeek(),projects=PROJS.filter(p=>projVisibleForFilter(p)&&projectActive(p)).sort(sortProjects);
+  const entries=week.flatMap(x=>x.entries),open=entries.filter(e=>!e.done&&['task','routine','slot','mission'].includes(e.kind)).length;
+  const blocked=projects.flatMap(p=>p.missions||[]).filter(m=>!mDone(m)&&m.mstatus==='bloque').length;
+  const pr=PARTS.filter(p=>due(p)).length;
+  const help=PROJS.flatMap(p=>(p.missions||[]).filter(m=>!mDone(m)&&m.mstatus==='bloque'&&(m.helpNeededFrom||m.blocker)===CUR).map(m=>({p,m})));
+  const helpHTML=help.length?'<div class="alertbox"><b>Besoin de toi</b>'+help.map(({p,m})=>'<div><button class="plan-link" onclick="focusProject('+arg(p.id)+','+arg(m.id)+')">'+esc(p.name)+' · '+esc(m.text)+'</button><p class="plan-meta">'+esc(m.helpNote||m.note||'')+'</p></div>').join('')+'</div>':'';
+  const mobileJump=projects.length?'<div class="plan-mobile-focus"><button class="btn btn-g wf" onclick="g(\'home-projects\').scrollIntoView({behavior:\'smooth\'})">Projets en cours · '+projects.length+' ↓</button></div>':'';
+  el.innerHTML='<header class="plan-hero"><div><p class="plan-eyebrow">'+new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+'</p><h1>Bonjour '+esc(MEMBERS.find(x=>x.id===CUR)?.prenom||'')+'</h1><p>Voici votre planning et vos projets en cours.</p></div><button class="btn btn-p" onclick="openTaskDate(td())">+ Tâche</button></header>'+renderOwnerChips()+'<div class="plan-metrics"><button onclick="openPlanning()"><strong>'+open+'</strong><span>Actions cette semaine</span></button><button onclick="PROJ_SCOPE=\'active\';openPlanning(\'proj\')"><strong>'+projects.length+'</strong><span>Projets actifs</span></button><button onclick="PROJ_SCOPE=\'blocked\';openPlanning(\'proj\')"><strong class="plan-warning">'+blocked+'</strong><span>Missions bloquées</span></button><button onclick="navTo(\'crm\')"><strong>'+pr+'</strong><span>Relances CRM</span></button></div>'+helpHTML+mobileJump+'<div class="plan-layout"><div class="plan-column">'+planCalendar()+backlogPanel()+'</div><section class="plan-panel" id="home-projects"><div class="plan-section-head"><div><h2>Projets en cours</h2><p>Avancement et prochaine étape</p></div><button class="btn btn-g btn-sm" onclick="PROJ_SCOPE=\'active\';openPlanning(\'proj\')">Tous les projets</button></div><div class="plan-projects">'+(projects.length?projects.map(projectSummary).join(''):'<div class="plan-empty">Aucun projet actif pour cette sélection.</div>')+'</div></section></div>';
 }
-
-// ══════════════════════════════════════════
-// TÂCHES
-// ══════════════════════════════════════════
 function renderTasks(){
   const el=g('pg-tasks');if(!el)return;
-  el.innerHTML=`<div class="row-hd"><div class="pgtitle"><em>✅</em> Tâches</div><button class="btn btn-p btn-sm" onclick="openAddTask()">+ Tâche</button></div>
-    ${renderOwnerChips()}
-    <div class="tabs"><button class="tab${TTAB==='sem'?' on':''}" onclick="TTAB='sem';renderTasks()">Semaine</button><button class="tab${TTAB==='proj'?' on':''}" onclick="TTAB='proj';renderTasks()">Projets</button><button class="tab${TTAB==='list'?' on':''}" onclick="TTAB='list';renderTasks()">Toutes</button><button class="tab${TTAB==='emp'?' on':''}" onclick="TTAB='emp';renderTasks()">Vue équipe</button></div>
-    <div id="tc"></div>`;
+  el.innerHTML='<header class="plan-hero"><div><h1>Organisation</h1><p>Planning, projets et répartition de l’équipe</p></div><button class="btn btn-p" onclick="'+(TTAB==='proj'?'openAddProj()':'openAddTask()')+'">+ '+(TTAB==='proj'?'Projet':'Tâche')+'</button></header>'+renderOwnerChips()+'<div class="tabs plan-tabs">'+[['sem','Planning'],['proj','Projets'],['list','Tâches'],['emp','Vue équipe']].map(([k,l])=>'<button class="tab'+(TTAB===k?' on':'')+'" onclick="TTAB='+arg(k)+';renderTasks()">'+l+'</button>').join('')+'</div><div id="tc"></div>';
   const c=g('tc');
-  if(TTAB==='sem')renderSem(c);
-  else if(TTAB==='proj')renderProjs(c);
-  else if(TTAB==='emp')renderByEmployee(c);
-  else renderList(c);
+  if(TTAB==='sem')renderSem(c);else if(TTAB==='proj')renderProjs(c);else if(TTAB==='emp')renderByEmployee(c);else renderList(c);
 }
-function renderSem(c){
-  const days=wkdays(WK),now=td(),wn=wknum(days[0]);
-  c.innerHTML=`<div class="wknav"><div class="wknav-lbl">${fmt(days[0])} – ${fmt(days[6])}</div><div class="wknav-btns"><button class="wkbtn" onclick="WK--;renderTasks()">‹</button><button class="wkbtn" onclick="WK++;renderTasks()">›</button></div></div>
-  <div class="wcal">${days.map((d,i)=>{
-    const ds=d.toISOString().slice(0,10),isT=ds===now;
-    const ts=TASKS.filter(t=>tVis(t,i,ds,wn) && (TASKOWNER==='all' || taskAssignedTo(t,TASKOWNER)));
-    const dn=ts.filter(t=>TS[t.id+'_'+ds]).length;
-    return`<div class="wday${isT?' op':''}" id="tw${i}">
-      <div class="wday-hd${isT?' tod':''}" onclick="g('tw${i}').classList.toggle('op')">
-        <div><span class="wday-name" style="${isT?'color:var(--ac)':''}">${DF[i]}</span> <span class="wday-date">${fmt(d)}</span>
-          ${ts.length?` <span class="tag tag-${dn===ts.length?'gr':'am'}">${dn}/${ts.length}</span>`:''}
-        </div><span class="chev">▶</span>
-      </div>
-      <div class="wday-bd">
-        ${!ts.length?'<div style="color:var(--t3);font-size:13px;padding:6px 0">Aucune tâche</div>':ts.map(t=>{
-          const k=t.id+'_'+ds,d2=!!TS[k];
-          const who=(Array.isArray(t.who)?t.who:[t.who]).map(id=>MEMBERS.find(m=>m.id===id)?.emoji||'').join('');
-          return`<div class="trow"><div class="tck${d2?' dn':''}" onclick="togT('${t.id}','${ds}')">${d2?'✓':''}</div><div class="ttx${d2?' dn':''}">${t.name}${t.note?`<div style="font-size:11px;color:var(--t3)">${t.note}</div>`:''} <span style="font-size:12px">${who}</span></div><div class="tact"><button onclick="openEditTask('${t.id}')">✏️</button><button onclick="delTask('${t.id}')">×</button></div></div>`;
-        }).join('')}
-        <button class="btn btn-g btn-xs" style="width:100%;margin-top:8px" onclick="openTaskDate('${ds}')">+ Tâche ce jour</button>
-      </div>
-    </div>`;
-  }).join('')}</div>`;
-}
+function renderSem(c){c.innerHTML=planCalendar()+backlogPanel();}
 function renderByEmployee(c){
-  const days=wkdays(WK), wn=wknum(days[0]);
-  const list=(TASKOWNER==='all'?MEMBERS:MEMBERS.filter(m=>m.id===TASKOWNER));
-  c.innerHTML=`<div class="wknav"><div class="wknav-lbl">${fmt(days[0])} – ${fmt(days[6])}</div><div class="wknav-btns"><button class="wkbtn" onclick="WK--;renderTasks()">‹</button><button class="wkbtn" onclick="WK++;renderTasks()">›</button></div></div>`+
-  list.map(m=>{
-    const totals=days.reduce((acc,d,i)=>{const ds=d.toISOString().slice(0,10);const ts=TASKS.filter(t=>taskAssignedTo(t,m.id)&&tVis(t,i,ds,wn));acc.total+=ts.length;acc.done+=ts.filter(t=>TS[t.id+'_'+ds]).length;return acc;},{total:0,done:0});
-    return `<div class="card" style="margin-bottom:12px">
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
-        <div style="width:46px;height:46px;border-radius:14px;background:${m.c}15;border:2px solid ${m.c}40;display:flex;align-items:center;justify-content:center;font-size:24px">${m.emoji}</div>
-        <div style="flex:1"><div style="font-family:var(--font2);font-weight:800">${m.prenom}</div><div style="font-size:12px;color:var(--t2)">${totals.done}/${totals.total} tâches faites</div></div>
-      </div>
-      ${days.map((d,i)=>{const ds=d.toISOString().slice(0,10);const ts=TASKS.filter(t=>taskAssignedTo(t,m.id)&&tVis(t,i,ds,wn));return `<div style="padding:8px 0;border-top:${i?'1px solid var(--bd)':'0'}"><div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:4px">${DF[i]} ${fmt(d)}</div>${ts.length?ts.map(t=>{const k=t.id+'_'+ds,dn=!!TS[k];return `<div class="trow"><div class="tck${dn?' dn':''}" onclick="togT('${t.id}','${ds}')">${dn?'✓':''}</div><div class="ttx${dn?' dn':''}">${t.name}</div><div class="tact"><button onclick="openEditTask('${t.id}')">✏️</button></div></div>`}).join(''):`<div style="font-size:12px;color:var(--t3)">—</div>`}</div>`}).join('')}
-    </div>`;
-  }).join('');
+  const week=planWeek('all'),people=TASKOWNER==='all'?MEMBERS:MEMBERS.filter(m=>m.id===TASKOWNER);
+  c.innerHTML='<section class="plan-panel"><div class="plan-section-head"><div><h2>Répartition de la semaine</h2><p>'+dateLabel(week[0].ds)+' – '+dateLabel(week[6].ds)+'</p></div><div class="plan-nav"><button class="wkbtn" onclick="movePlanWeek(-1)">‹</button><button class="wkbtn" onclick="goToday()">Aujourd’hui</button><button class="wkbtn" onclick="movePlanWeek(1)">›</button></div></div><p class="plan-meta">Les créneaux partagés sont visibles chez chaque participant. Les heures ne comprennent que les créneaux avec horaires.</p><div class="plan-team">'+people.map(m=>{
+    const assigned=week.map(x=>({...x,entries:x.entries.filter(e=>e.people.includes(m.id))}));
+    const all=assigned.flatMap(x=>x.entries),hours=all.filter(e=>e.kind==='slot'&&e.s.start&&e.s.end).reduce((sum,e)=>sum+(timeMinutes(e.s.end)-timeMinutes(e.s.start))/60,0);
+    return '<div class="plan-team-card"><h3>'+esc(m.emoji)+' '+esc(m.prenom)+'</h3><p class="plan-meta">'+all.filter(e=>!e.done).length+' à faire · '+Math.round(hours*100)/100+' h planifiées</p>'+assigned.filter(x=>x.entries.some(e=>!e.done)||PLAN_SHOW_DONE&&x.entries.length).map(x=>'<h4>'+DF[(x.d.getDay()+6)%7]+' '+dateLabel(x.ds)+'</h4>'+x.entries.filter(e=>!e.done||PLAN_SHOW_DONE).map(planRow).join('')).join('')+(!all.some(e=>!e.done)?'<p class="plan-empty">Aucune action cette semaine.</p>':'')+'</div>';
+  }).join('')+'</div></section>';
+}
+function timeMinutes(t){const [h,m]=String(t).split(':').map(Number);return h*60+m;}
+function openWorkSlot(pid,mid,sid){
+  const p=PROJS.find(x=>x.id===pid),m=p?.missions.find(x=>x.id===mid);if(!m)return;
+  const s=slots(m).find(s=>s.id===sid);
+  PLAN_SLOT={pid,mid,sid:s?.id||uid(),people:[...(s?.people||[...new Set([p.who,...(m.assignees||[])])])],existing:!!s};
+  g('slot-title').textContent=m.text;g('slot-project').textContent=p.name;
+  g('slot-date').value=s?.date|| (PLAN_DAY>=td()?PLAN_DAY:td());g('slot-start').value=s?.start||'';g('slot-end').value=s?.end||'';g('slot-note').value=s?.note||'';
+  g('slot-delete').style.display=s?'':'none';
+  renderSlotPeople();om('mo-slot');
+}
+function renderSlotPeople(){g('slot-people').innerHTML=MEMBERS.map(m=>'<button class="who-btn'+(PLAN_SLOT.people.includes(m.id)?' on':'')+'" onclick="toggleSlotPerson('+arg(m.id)+')">'+esc(m.emoji)+' '+esc(m.prenom)+'</button>').join('');}
+function toggleSlotPerson(id){if(!PLAN_SLOT)return;const a=PLAN_SLOT.people;PLAN_SLOT.people=a.includes(id)?a.filter(x=>x!==id):[...a,id];renderSlotPeople();}
+async function saveWorkSlot(){
+  const ctx=PLAN_SLOT;if(!ctx)return;
+  const date=g('slot-date').value,start=g('slot-start').value,end=g('slot-end').value,note=g('slot-note').value.trim();
+  if(!date||!ctx.people.length){toast('Choisir une date et au moins un participant');return;}
+  if(!!start!==!!end||start&&timeMinutes(end)<=timeMinutes(start)){toast('Vérifier les horaires de début et de fin');return;}
+  const existing=PROJS.find(p=>p.id===ctx.pid)?.missions.find(m=>m.id===ctx.mid);
+  const old=slots(existing||{}).find(s=>s.id===ctx.sid);
+  const s={...old,id:ctx.sid,date,start,end,note,people:ctx.people.slice()};
+  if(!await editMission(ctx.pid,ctx.mid,m=>{if(slots(m).some(x=>x.id!==s.id&&x.date===date&&x.start===start&&x.end===end)){toast('Un créneau identique existe déjà');return false;}m.workSlots=[...slots(m).filter(x=>x.id!==s.id),s];}))return;
+  cm('mo-slot');PLAN_SLOT=null;toast('✅ Créneau enregistré');
+}
+async function toggleWorkSlot(pid,mid,sid){
+  return editMission(pid,mid,m=>{if(mDone(m))return false;const s=slots(m).find(s=>s.id===sid);if(!s)return false;s.done=!s.done;});
+}
+async function deleteWorkSlot(){
+  const ctx=PLAN_SLOT;if(!ctx||!confirm('Retirer ce créneau du planning ? La mission sera conservée.'))return;
+  if(!await editMission(ctx.pid,ctx.mid,m=>{m.workSlots=slots(m).filter(x=>x.id!==ctx.sid);}))return;
+  cm('mo-slot');PLAN_SLOT=null;toast('Créneau retiré');
+}
+function toggleMissionPerson(pid,mid,id){return editMission(pid,mid,m=>{const a=Array.isArray(m.assignees)?m.assignees:[];m.assignees=a.includes(id)?a.filter(x=>x!==id):[...a,id];});}
+function missionSchedule(p,m){
+  return '<div class="mission-schedule"><div class="fi"><label>Équipe de la mission</label><div class="who-row">'+MEMBERS.map(x=>'<button class="who-btn'+(x.id===p.who||(m.assignees||[]).includes(x.id)?' on':'')+'" '+(x.id===p.who?'disabled title="Responsable du projet"':'onclick="toggleMissionPerson('+arg(p.id)+','+arg(m.id)+','+arg(x.id)+')"')+'>'+esc(x.prenom)+'</button>').join('')+'</div></div><div class="plan-section-head"><div><b>Créneaux de travail</b><p>Planification distincte de l’échéance</p></div><button class="btn btn-g btn-xs" onclick="openWorkSlot('+arg(p.id)+','+arg(m.id)+')">+ Créneau</button></div>'+slots(m).slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.start||'').localeCompare(b.start||'')).map(s=>'<button class="slot-chip" onclick="openWorkSlot('+arg(p.id)+','+arg(m.id)+','+arg(s.id)+')">'+(s.done?'✓ ':'')+dateLabel(s.date)+(s.start?' · '+esc(s.start)+'–'+esc(s.end):'')+' · '+memberNames(s.people||[p.who])+' <span>✎</span></button>').join('')+'</div>';
 }
 
 function renderList(c){
-  const data=TASKS.filter(t=>TASKOWNER==='all' || taskAssignedTo(t,TASKOWNER));
-  if(!data.length){c.innerHTML='<div style="text-align:center;padding:30px;color:var(--t3)">Aucune tâche</div>';return;}
-  c.innerHTML=data.map(t=>{
-    const who=(Array.isArray(t.who)?t.who:[t.who]).map(id=>MEMBERS.find(m=>m.id===id)?.emoji||'').join('');
-    const info=t.type==='exc'?('📌 '+t.dateExc):('🔄 '+(['Lun','Mar','Mer','Jeu','Ven'][parseInt(t.day)]||'?')+' · '+t.freq);
-    return`<div class="card" style="display:flex;align-items:center;gap:10px">
-      <div style="flex:1"><div style="font-size:14px;font-weight:600">${t.name}</div><div style="font-size:11px;color:var(--t2);margin-top:2px">${who} · ${info}</div></div>
-      <button onclick="openEditTask('${t.id}')" style="background:none;border:none;color:var(--t3);font-size:16px">✏️</button>
-      <button onclick="delTask('${t.id}')" style="background:none;border:none;color:var(--rd);font-size:16px">×</button>
-    </div>`;
-  }).join('');
+  const all=TASKS.filter(t=>TASKOWNER==='all'||taskAssignedTo(t,TASKOWNER));
+  c.innerHTML='<div class="plan-list-search"><input type="search" placeholder="Rechercher une tâche…" value="'+esc(LIST_QUERY)+'" oninput="LIST_QUERY=this.value;renderListRows()"></div><div class="fscroll">'+[['open','À faire'],['rec','Routines'],['done','Terminées'],['all','Toutes']].map(([k,l])=>'<button class="chip'+(LIST_SCOPE===k?' on':'')+'" onclick="LIST_SCOPE='+arg(k)+';renderTasks()">'+l+'</button>').join('')+'</div><div id="task-list-rows"></div>';
+  renderListRows();
 }
-
+function renderListRows(){
+  const target=g('task-list-rows');if(!target)return;
+  const data=TASKS.filter(t=>{
+    if(TASKOWNER!=='all'&&!taskAssignedTo(t,TASKOWNER))return false;
+    if(LIST_QUERY&&!norm([t.name,t.note].join(' ')).includes(norm(LIST_QUERY)))return false;
+    const done=t.type==='exc'&&!!TS[t.id+'_'+t.dateExc];
+    return LIST_SCOPE==='all'||(LIST_SCOPE==='rec'&&t.type==='rec')||(LIST_SCOPE==='done'&&done)||(LIST_SCOPE==='open'&&t.type==='exc'&&!done);
+  }).sort((a,b)=>(b.dateExc||'').localeCompare(a.dateExc||''));
+  target.innerHTML=data.map(t=>{
+    const who=memberNames(taskPeople(t));
+    const info=t.type==='exc'?dateLabel(t.dateExc):DF[parseInt(t.day)]+' · '+({hebdo:'Chaque semaine',bi:'Toutes les 2 semaines',m1:'1er du mois',m2:'2e du mois',m3:'3e du mois',m4:'4e du mois'})[t.freq];
+    return '<div class="card" style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600;overflow-wrap:anywhere">'+esc(t.name)+'</div><div class="plan-meta">'+who+' · '+esc(info)+'</div></div><button class="btn btn-g btn-xs" onclick="openEditTask('+arg(t.id)+')">Modifier</button><button class="btn btn-d btn-xs" onclick="delTask('+arg(t.id)+')">×</button></div>';
+  }).join('')||'<div class="plan-empty">Aucune tâche dans cette sélection.</div>';
+}
 async function togT(id,ds){
   const k=id+'_'+ds, done=!TS[k];
   if(!await sSave('off_task_states',{id:k,task_id:id,date_str:ds,done}))return;
@@ -900,22 +1038,22 @@ async function delTask(id){
 // PROJETS
 // ══════════════════════════════════════════
 function renderProjs(c){
-  const all=PROJS.filter(p=>projVisibleForFilter(p));
-  if(!all.length){c.innerHTML=`<div style="text-align:center;padding:30px;color:var(--t3)">Aucun projet<br><button class="btn btn-p btn-sm" style="margin-top:12px" onclick="openAddProj()">+ Créer</button></div>`;return;}
-  c.innerHTML=`<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn btn-p btn-sm" onclick="openAddProj()">+ Projet</button></div>`;
+  const all=PROJS.filter(p=>projVisibleForFilter(p)&&(PROJ_SCOPE==='all'||(PROJ_SCOPE==='active'&&projectActive(p))||(PROJ_SCOPE==='blocked'&&p.missions.some(m=>!mDone(m)&&m.mstatus==='bloque'))||(PROJ_SCOPE==='done'&&!projectActive(p))));
+  
+  c.innerHTML=`<div class="fscroll">${[['active','En cours'],['blocked','Bloqués'],['done','Terminés'],['all','Tous']].map(([k,l])=>`<button class="chip${PROJ_SCOPE===k?' on':''}" onclick="PROJ_SCOPE=${arg(k)};renderTasks()">${l}</button>`).join('')}</div>`;if(!all.length){c.innerHTML+='<div class="plan-empty">Aucun projet dans cette sélection.</div>';return;}
   const ord=['critique','haute','normale','basse'];
   let html='',lp='';
-  all.slice().sort((a,b)=>ord.indexOf(a.priority)-ord.indexOf(b.priority)).forEach(p=>{
+  all.slice().sort(sortProjects).forEach(p=>{
     const pr=PR[p.priority]||PR.normale;
     const bl=p.missions.filter(m=>m.mstatus==='bloque').length;
     const dn=p.missions.filter(m=>mDone(m)).length;
     const who=MEMBERS.find(x=>x.id===p.who);
     if(p.priority!==lp){html+=`<div class="prio-sep">${p.priority==='critique'?'🔴':p.priority==='haute'?'🟠':p.priority==='normale'?'🟡':'🟢'} ${p.priority}</div>`;lp=p.priority;}
-    html+=`<div class="pcard${isProjOpen(p.id)?' op':''}" id="pc${p.id}" style="border-left-color:${pr.c}">
+    html+=`<div class="pcard${isProjOpen(p.id)?' op':''}" id="pc${esc(p.id)}" tabindex="-1" style="border-left-color:${pr.c}">
       <div class="pcard-hd" onclick="toggleProj('${p.id}')">
         <div style="flex:1;min-width:0">
           <div class="pnm">${esc(p.name)}</div>
-          <div class="pmeta">${who?who.emoji+' '+who.prenom:''} · ${dn}/${p.missions.length} missions${bl?` · <b style="color:var(--rd)">⚠️${bl}</b>`:''}</div>
+          <div class="pmeta">${memberNames([p.who,...p.missions.flatMap(m=>missionPeople(p,m))])} · ${dn}/${p.missions.length} missions${bl?` · <b style="color:var(--rd)">⚠️${bl}</b>`:''}${p.deadline?' · Échéance '+dateLabel(p.deadline):''}</div><div class="plan-progress"><span style="width:${p.missions.length?dn/p.missions.length*100:0}%"></span></div><div class="plan-meta">${nextMission(p)?'Prochaine étape : '+esc(nextMission(p).text):''}</div>
         </div>
         ${bl?'<span class="tag tag-rd">⚠️</span>':''}
         <span class="pchev">▶</span>
@@ -937,7 +1075,7 @@ function renderMissions(p){
     const st=MST[m.mstatus||'en_cours']||MST.en_cours;
     const helpTo=(m.helpNeededFrom||m.blocker||'');
     const contacts=Array.isArray(m.projectContacts)?m.projectContacts:[];
-    return `<div class="miss${isDn?' dn':isCur?' act':''}" style="${isCur?'border-color:rgba(47,111,237,.25);box-shadow:inset 0 0 0 1px rgba(47,111,237,.08)':''}">
+    return `<div id="mission-${esc(p.id)}-${esc(m.id)}" tabindex="-1" class="miss${isDn?' dn':isCur?' act':''}" style="${isCur?'border-color:rgba(47,111,237,.25);box-shadow:inset 0 0 0 1px rgba(47,111,237,.08)':''}">
       <div class="miss-hd">
         <div class="mn ${isDn?'mn-dn':'mn-act'}">${isDn?'✓':(mi+1)}</div>
         <div class="mx">${esc(m.text)}${isCur?`<span class="tag tag-ac" style="margin-left:6px">En cours</span>`:''}</div>
@@ -945,9 +1083,10 @@ function renderMissions(p){
       </div>
       <div class="mctrl">
         <select class="msel" style="background:${st.bg};color:${st.c}" onchange="setMS('${p.id}','${m.id}',this.value)">${Object.entries(MST).map(([k,v])=>`<option value="${k}"${(m.mstatus||'en_cours')===k?' selected':''}>${v.l}</option>`).join('')}</select>
-        <input class="mdate" type="date" value="${m.targetDate||''}" onchange="setMF('${p.id}','${m.id}','targetDate',this.value)">
+        <div class="mission-date"><label>Échéance mission</label><input class="mdate" type="date" value="${esc(m.targetDate||'')}" onchange="setMF('${p.id}','${m.id}','targetDate',this.value)"></div>
         ${!isDn?`<button class="bdone" onclick="compM('${p.id}','${m.id}')">Fait ✓</button>`:`<button class="breopen" onclick="reopenM('${p.id}','${m.id}')">↩ Rouvrir</button>`}
       </div>
+      ${missionSchedule(p,m)}
       <textarea class="mnote" placeholder="📝 Note mission, retour, avancée..." onchange="setMF('${p.id}','${m.id}','note',this.value)">${esc(m.note||'')}</textarea>
       <div style="padding-left:34px;margin-top:8px">
         <div style="font-size:11px;color:var(--t2);margin-bottom:6px;font-weight:700">Blocage / aide</div>
