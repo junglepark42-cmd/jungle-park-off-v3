@@ -1406,15 +1406,19 @@ async function crmRefreshSession(){
   return CRM_REFRESHING;
 }
 function crmClearSession(keepDevice=false){CRM_SESSION=null;CRM_CAMPAIGNS=[];PARTS=[];CRM_SEL.clear();if(!keepDevice){try{localStorage.removeItem(CRM_STORAGE);sessionStorage.removeItem(CRM_STORAGE);}catch(e){}}}
+let CRM_ACTIVATING=false;
 async function crmMagicLink(){
+  if(CRM_ACTIVATING)return;
   const email=g('crm-auth-email').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Adresse professionnelle invalide');return;}
-  try{const redirect=location.origin+location.pathname;const r=await fetch(SUPA+'/auth/v1/otp?redirect_to='+encodeURIComponent(redirect),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:true})});if(!r.ok)throw Error('Envoi indisponible ('+r.status+')');toast('Vérifie ta boîte mail et ouvre le lien de connexion.');}catch(e){toast(e.message);}
+  const button=g('crm-auth-send'),status=g('crm-auth-status');CRM_ACTIVATING=true;if(button)button.disabled=true;
+  const say=message=>{if(status)status.textContent=message;toast(message,7500);};
+  try{const redirect=location.origin+location.pathname;const r=await fetch(SUPA+'/auth/v1/otp?redirect_to='+encodeURIComponent(redirect),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:false})});if(r.status===429){say('Limite temporaire de connexion atteinte. Attends avant de redemander un lien. Ce n’est pas un problème Gmail.');return;}if(!r.ok)throw Error('Activation indisponible ('+r.status+')');say('Lien envoyé. Ouvre-le sur cet appareil dans le même navigateur.');}catch(e){say(e.message);}finally{CRM_ACTIVATING=false;if(button)button.disabled=false;}
 }
 async function crmLoadSecure(){
   if(!await crmRefreshSession())return false;
   try{const access=await sGet('off_crm_access','?select=email');if(!access.length){crmClearSession();toast('Adresse non autorisée au CRM.');return false;}const [pa,ca]=await Promise.all([sGet('off_partenaires','?order=name,id.asc'),sGet('off_crm_campaigns','?order=created_at.desc,id.asc')]);PARTS=pa.map(p=>({...p,crmProjects:p.crm_projects||[],interactions:p.interactions||[]}));CRM_CAMPAIGNS=ca;return true;}catch(e){toast('CRM indisponible : '+e.message);return false;}
 }
-function crmLoginPanel(){return '<section class="v4-section"><div class="v4-section-title"><h2>CRM · accès professionnel</h2></div><div class="card"><p>Activation unique sur cet appareil. Ensuite, retrouve le CRM avec ton PIN habituel, même après avoir fermé l’application.</p><div class="fi" style="margin-top:12px"><input type="email" id="crm-auth-email" placeholder="Adresse e-mail professionnelle" autocomplete="email"></div><button class="btn btn-p wf" onclick="crmMagicLink()">Activer le CRM sur cet appareil</button></div></section>';}
+function crmLoginPanel(){return '<section class="v4-section"><div class="v4-section-title"><h2>CRM · accès professionnel</h2></div><div class="card"><p>Activation unique sur cet appareil. Ensuite, retrouve le CRM avec ton PIN habituel, même après avoir fermé l’application.</p><div class="fi" style="margin-top:12px"><input type="email" id="crm-auth-email" placeholder="Adresse e-mail professionnelle" autocomplete="email"></div><button class="btn btn-p wf" id="crm-auth-send" onclick="crmMagicLink()">Activer le CRM sur cet appareil</button><p class="v4-note" id="crm-auth-status"></p></div></section>';}
 function crmConfirmed(x){return !x.status||['confirme','realise','confirmee','realisee'].includes(x.status);}
 function crmMatches(p){
   if(TFILT==='late'&&!due(p))return false;if(!['all','late'].includes(TFILT)&&norm(p.cat)!==norm(TFILT)&&!(p.details?.tags||[]).some(t=>norm(t)===norm(TFILT)))return false;
@@ -2207,6 +2211,13 @@ function guardSubmit(fn){
   };
 }
 saveTaskSlot=guardSubmit(saveTaskSlot);removeTaskSlot=guardSubmit(removeTaskSlot);saveTask=guardSubmit(saveTask);saveProj=guardSubmit(saveProj);savePart=guardSubmit(savePart);savePub=guardSubmit(savePub);saveInter=guardSubmit(saveInter);doLogin=guardSubmit(doLogin);
+if(location.hash.slice(1).includes('access_token=')){crmAuthRestore();CRM_SESSION=null;}
+async function crmResumeDevice(){
+ if(g('sa')?.style.display!=='flex'||CRM_SESSION||!crmStored())return;
+ crmAuthRestore();if(CRM_SESSION&&await crmLoadSecure()){CRM_LOCKED=false;renderCRM();}
+}
+window.addEventListener('focus',crmResumeDevice);
+window.addEventListener('storage',e=>{if(e.key===CRM_STORAGE&&e.newValue)crmResumeDevice();});
 loadMembers().then(renderLogin).catch(e=>{g('lerr').textContent='Connexion indisponible : '+e.message+'. Actualise la page.';});
 async function persistCategory(name,show=true){
   name=String(name||'').trim();
