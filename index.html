@@ -247,6 +247,31 @@ button{cursor:pointer;transition:all .15s}
 .v5-event.drag-source{opacity:.35}.v5-ghost{position:fixed;z-index:10000;pointer-events:none;background:#345d43;color:white;border-radius:8px;padding:9px 13px;font-size:12px;box-shadow:0 4px 15px #0003;max-width:250px}
 .v5-summary{font-size:12px;color:var(--t2);margin-top:7px}
 @media(max-width:760px){.v5-calendar{grid-template-columns:46px repeat(var(--days),minmax(0,1fr))}.v5-calendar.week{min-width:940px}.v5-controls{gap:7px}.v5-event-open strong{font-size:11px}.v5-handle{padding:0 5px}.v5-hint{font-size:11px}}
+/* V4.3 — journée lisible, à l'échelle adaptative */
+.v5-scroll:has(.v5-calendar.day){border:0;border-radius:16px;background:transparent;overflow:visible}
+.v5-calendar.day{grid-template-columns:45px minmax(0,1fr)}
+.v5-calendar.day .v5-heading{background:transparent;border:0;text-align:left;padding:4px 8px 14px;font-size:15px;color:#315849;min-height:44px}
+.v5-calendar.day .v5-heading small{font-size:11px}
+.v5-calendar.day .v5-axis{background:transparent}
+.v5-calendar.day .v5-hour{background:transparent;color:#607469;font-size:11px;right:6px;font-weight:600}
+.v5-calendar.day .v5-column{background:#ffffff85;border-left:1px solid #dfe7de;border-radius:0 12px 12px 0}
+.v5-calendar.day .v5-gridline{position:absolute;left:0;right:0;border-top:1px solid #e8eee6;pointer-events:none}
+.v5-calendar.day .v5-gridline.hour{border-color:#dbe5d9}
+.v5-calendar.day .v5-event{border:0;border-left:4px solid var(--event-color);border-radius:13px;box-shadow:0 2px 6px #263e3110;align-items:stretch}
+.v5-calendar.day .v5-event-open{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:6px;min-width:0;padding:9px 5px 9px 11px;text-align:left}
+.v5-calendar.day .v5-event-open strong{font-size:15px;line-height:1.28;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip;font-weight:650;color:#253b30}
+.v5-calendar.day .v5-event-open small{display:block;font-size:11px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;color:#53675a;opacity:1}
+.v5-calendar.day .v5-card-top{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.v5-calendar.day .v5-card-icon{display:inline-grid;place-items:center;flex-shrink:0;width:27px;height:27px;border-radius:8px;background:#ffffffa8;font-size:16px}
+.v5-calendar.day .v5-card-time{font-size:12px;font-weight:650;line-height:1.2;color:#43594a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.v5-calendar.day .v5-handle{align-self:stretch;width:36px;font-size:23px;border:0;padding:0 4px;color:#687b6b;background:#ffffff25;border-radius:0 12px 12px 0}
+.v5-calendar.day .v5-pause{background:#e8eee6;color:#78877b;padding:7px 10px;font-size:11px;border-radius:8px}
+.v5-calendar.day .v5-event.completed{opacity:.7}.v5-calendar.day .v5-event.completed strong{text-decoration:line-through}
+.v5-calendar.day .v5-event.narrow .v5-event-open{padding-left:6px}
+.v5-calendar.day .v5-event.narrow .v5-card-top{gap:4px}
+.v5-calendar.day .v5-event.narrow .v5-card-time{white-space:normal}
+.v5-calendar.day .v5-event.narrow .v5-handle{width:24px;padding:0;font-size:18px}
+@media(min-width:761px){.v5-calendar.day{grid-template-columns:57px minmax(0,1fr)}.v5-calendar.day .v5-event-open{padding-left:16px}.v5-calendar.day .v5-event-open strong{font-size:16px}.v5-calendar.day .v5-handle{width:44px}}
 </style>
 <style id="theme-override">
 :root{
@@ -1924,19 +1949,44 @@ function v5Ref(e){
   const base={date:e.date,start:slotStart(e),end:slotEnd(e)};
   return e.task?{...base,task:e.task.id,occ:e.occ}:e.kind==='slot'?{...base,pid:e.p.id,mid:e.m.id,slot:e.s.id}:null;
 }
+function v5DayScale(entries,min,max){
+  const lanes=v5Lanes(entries),points=new Set([min,max]);
+  for(let t=min;t<=max;t+=30)points.add(t);
+  for(const r of lanes){points.add(r.start);points.add(r.end);}
+  const ticks=[...points].sort((a,b)=>a-b),sizes=ticks.slice(1).map((t,i)=>(t-ticks[i])*0.9);
+  // Reserve enough height for wrapped titles, time, icon, participants and card margins.
+  for(const r of lanes){
+    const chars=Math.max(5,Math.floor(20/r.count)),lines=Math.max(1,Math.ceil(String(r.e.title||'').length/chars));
+    const need=70+lines*20+(r.e.people.length>1?30:0)+(r.count>1?20:0);
+    const a=ticks.indexOf(r.start),b=ticks.indexOf(r.end),current=sizes.slice(a,b).reduce((x,y)=>x+y,0);
+    if(current<need){const extra=need-current;for(let i=a;i<b;i++)sizes[i]+=extra*(ticks[i+1]-ticks[i])/(r.end-r.start);}
+  }
+  let y=0;return ticks.map((t,i)=>{const p=[t,y];y+=sizes[i]||0;return p;});
+}
+function v5Interpolate(scale,value,inKey,outKey){
+  const first=scale[0],last=scale[scale.length-1];
+  if(value<=first[inKey])return first[outKey];
+  if(value>=last[inKey])return last[outKey];
+  for(let i=1;i<scale.length;i++){const a=scale[i-1],b=scale[i];if(value<=b[inKey])return a[outKey]+(value-a[inKey])*(b[outKey]-a[outKey])/(b[inKey]-a[inKey]);}
+  return last[outKey];
+}
+const v5Y=(scale,minute)=>v5Interpolate(scale,minute,0,1);
+const v5Minute=(scale,y)=>v5Interpolate(scale,y,1,0);
+function v5ColumnScale(col){return col.dataset.v5Scale?JSON.parse(col.dataset.v5Scale):[[+col.dataset.v5Min,0],[+col.dataset.v5Max,+col.dataset.v5Max-+col.dataset.v5Min]];}
 function v5Calendar(days,mode){
-  const {min,max}=v5Range(days),height=max-min,week=mode==='week';
+  const {min,max}=v5Range(days),week=mode==='week',scale=week?[[min,0],[max,max-min]]:v5DayScale(days[0].entries,min,max),height=v5Y(scale,max),y=t=>v5Y(scale,t);
   const dateHeader=d=>'<button class="v5-heading '+(d.ds===PLAN_DAY?'selected':'')+'" onclick="v5PickDay('+arg(d.ds)+')">'+esc(new Date(d.ds+'T12:00:00').toLocaleDateString('fr-FR',{weekday:week?'short':'long',day:'numeric',month:week?'short':'long'}))+'<small>'+(offDay(d.ds)?'OFF':schoolHoliday(d.ds)?'Vacances':'Exploitation')+'</small></button>';
-  const labels=[];for(let t=min;t<=max;t+=60)labels.push('<span class="v5-hour" style="top:'+(t-min)+'px">'+timeString(t)+'</span>');
+  const labels=[],lines=[];for(let t=min;t<=max;t+=30){if(t%60===0)labels.push('<span class="v5-hour" style="top:'+y(t)+'px">'+timeString(t)+'</span>');if(!week&&t<max)lines.push('<i class="v5-gridline '+(t%60===0?'hour':'')+'" style="top:'+y(t)+'px"></i>');}
   const cols=days.map(d=>{
     const blocks=v5Lanes(d.entries).map(({e,start,end,lane,count})=>{
       const [icon,,bg,color]=v4Cat(e),ref=v5Ref(e),movable=ref&&!e.done;
-      const title=slotStart(e)+' – '+slotEnd(e)+' · '+e.title;
-      return '<div class="v5-event '+(e.done?'completed ':'')+(end-start<32?'compact':'')+'" style="top:'+(start-min)+'px;height:'+Math.max(12,end-start)+'px;left:calc('+(lane*100/count)+'% + 2px);width:calc('+(100/count)+'% - 4px);--event-bg:'+bg+';--event-color:'+color+'" title="'+esc(title)+'"'+(movable?' data-v5-ref="'+esc(JSON.stringify(ref))+'"':'')+'><button class="v5-event-open" onclick="'+v4Detail(e)+'"><strong>'+icon+' '+esc(e.title)+'</strong><small>'+esc(slotStart(e))+' – '+esc(slotEnd(e))+(e.people.length>1?' · '+memberNames(e.people):'')+'</small></button>'+(movable?'<button class="v5-handle" aria-label="Déplacer ou modifier '+esc(e.title)+'" onclick="'+v4Detail(e)+'">⠿</button>':'')+'</div>';
+      const title=slotStart(e)+' – '+slotEnd(e)+' · '+e.title,time=esc(slotStart(e))+' – '+esc(slotEnd(e)),people=e.people.length>1?memberNames(e.people):'';
+      const body=week?'<strong>'+icon+' '+esc(e.title)+'</strong><small>'+time+(people?' · '+people:'')+'</small>':'<span class="v5-card-top"><span class="v5-card-icon">'+icon+'</span><span class="v5-card-time">'+time+'</span></span><strong>'+esc(e.title)+'</strong>'+(people?'<small>'+people+'</small>':'');
+      return '<div class="v5-event '+(e.done?'completed ':'')+(week&&end-start<32?'compact ':'')+(count>1?'narrow':'')+'" style="top:'+(y(start)+(week?0:4))+'px;height:'+(week?Math.max(12,end-start):y(end)-y(start)-8)+'px;left:calc('+(lane*100/count)+'% + '+(week?2:6)+'px);width:calc('+(100/count)+'% - '+(week?4:12)+'px);--event-bg:'+bg+';--event-color:'+color+'" title="'+esc(title)+'"'+(movable?' data-v5-ref="'+esc(JSON.stringify(ref))+'"':'')+'><button class="v5-event-open" onclick="'+v4Detail(e)+'">'+body+'</button>'+(movable?'<button class="v5-handle" aria-label="Déplacer ou modifier '+esc(e.title)+'" onclick="'+v4Detail(e)+'">⠿</button>':'')+'</div>';
     }).join('');
-    return '<div class="v5-column '+(offDay(d.ds)?'':'nonoff')+'" data-v5-date="'+d.ds+'" data-v5-min="'+min+'" data-v5-max="'+max+'">'+(offDay(d.ds)?'<div class="v5-pause" style="top:'+(750-min)+'px;height:30px">Pause déjeuner</div>':'')+blocks+'</div>';
+    return '<div class="v5-column '+(offDay(d.ds)?'':'nonoff')+'" data-v5-date="'+d.ds+'" data-v5-min="'+min+'" data-v5-max="'+max+'"'+(!week?' data-v5-scale="'+esc(JSON.stringify(scale))+'"':'')+'>'+lines.join('')+(offDay(d.ds)?'<div class="v5-pause" style="top:'+y(750)+'px;height:'+(y(780)-y(750))+'px">Pause déjeuner</div>':'')+blocks+'</div>';
   }).join('');
-  return '<div class="v5-scroll"><div class="v5-calendar '+(week?'week':'day')+'" style="--days:'+days.length+';--grid-height:'+height+'px"><div class="v5-heading"></div>'+days.map(dateHeader).join('')+'<div class="v5-axis">'+labels.join('')+'</div>'+cols+'</div></div><div class="v5-summary">Horaires prévus, ajustables librement. Les espaces vides restent disponibles.</div>';
+  return '<div class="v5-scroll"><div class="v5-calendar '+(week?'week':'day')+'" style="--days:'+days.length+';--grid-height:'+height+'px"><div class="v5-heading"></div>'+days.map(dateHeader).join('')+'<div class="v5-axis">'+labels.join('')+'</div>'+cols+'</div></div><div class="v5-summary">'+(week?'Horaires prévus, ajustables librement.':'Cartes agrandies pour la lecture · les horaires indiqués restent exacts.')+'</div>';
 }
 function v5DropRange(ref,date,delta,min,max){
   const start=timeMinutes(ref.start),end=timeMinutes(ref.end),duration=end-start;
@@ -1971,13 +2021,13 @@ function v5DragTarget(d,x,y){
   const col=document.elementFromPoint(x,y)?.closest('.v5-column');
   if(!col)return null;
   const rect=col.getBoundingClientRect(),min=+col.dataset.v5Min,max=+col.dataset.v5Max;
-  return {col,target:v5DropRange(d.ref,col.dataset.v5Date,y-rect.top-d.offset-timeMinutes(d.ref.start)+min,min,max)};
+  return {col,target:v5DropRange(d.ref,col.dataset.v5Date,v5Minute(v5ColumnScale(col),y-rect.top-d.offset)-timeMinutes(d.ref.start),min,max)};
 }
 function v5PointerDown(ev){
   const card=ev.target.closest?.('[data-v5-ref]');if(!card||ev.button!==0||V5_MOVING||V5_DRAG)return;
   if(ev.pointerType!=='mouse'&&!ev.target.closest('.v5-handle'))return;
   const col=card.closest('.v5-column'),ref=JSON.parse(card.dataset.v5Ref),rect=col.getBoundingClientRect();
-  V5_DRAG={card,ref,id:ev.pointerId,x:ev.clientX,y:ev.clientY,offset:ev.clientY-rect.top-(timeMinutes(ref.start)-Number(col.dataset.v5Min)),active:false};
+  V5_DRAG={card,ref,id:ev.pointerId,x:ev.clientX,y:ev.clientY,offset:ev.clientY-rect.top-v5Y(v5ColumnScale(col),timeMinutes(ref.start)),active:false};
 }
 function v5PointerMove(ev){
   const d=V5_DRAG;if(!d||d.id!==ev.pointerId)return;
@@ -1987,6 +2037,7 @@ function v5PointerMove(ev){
   const hit=v5DragTarget(d,ev.clientX,ev.clientY);d.col=hit?.col;d.col?.classList.add('drop-target');
   d.ghost.textContent=hit?.target?dateLabel(hit.target.date)+' · '+hit.target.start+' – '+hit.target.end:'Déposer dans l’agenda';
   d.ghost.style.left=Math.min(ev.clientX+12,window.innerWidth-220)+'px';d.ghost.style.top=Math.max(0,ev.clientY-38)+'px';
+  if(d.card.closest('.v5-calendar.day')){if(ev.clientY>window.innerHeight-110)window.scrollBy?.(0,22);else if(ev.clientY<160)window.scrollBy?.(0,-22);}
   const sc=d.col?.closest('.v5-scroll');if(sc){const r=sc.getBoundingClientRect();if(ev.clientX>r.right-35)sc.scrollLeft+=18;else if(ev.clientX<r.left+35)sc.scrollLeft-=18;}
 }
 function v5PointerEnd(ev,cancel=false){
