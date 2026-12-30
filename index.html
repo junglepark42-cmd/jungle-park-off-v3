@@ -673,7 +673,7 @@ html,body{background:#f4f6f1!important;color:var(--tx)!important}
   <div class="shbody" id="sh-bd"></div>
 </div>
 
-<div class="mo" id="mo-crm-campaign"><div class="mbox"><div class="mhd"><div class="mtitle">Nouvelle campagne</div><button class="mcls" onclick="cm('mo-crm-campaign')">×</button></div><div class="mbdy"><p id="crm-camp-count"></p><div class="fi"><label>Nom</label><input id="crm-camp-name" placeholder="Ex. Kermesses 2027"></div><div class="fi"><label>Responsable</label><select id="crm-camp-owner"></select></div><p class="v4-note">Aucun e-mail envoyé.</p></div><div class="mft"><button class="btn btn-p" onclick="crmSaveCampaign()">Créer la campagne</button></div></div></div><div class="mo" id="mo-crm-campaign-detail"><div class="mbox"><div class="mhd"><div class="mtitle" id="crm-campaign-title"></div><button class="mcls" onclick="cm('mo-crm-campaign-detail')">×</button></div><div class="mbdy" id="crm-camp-body"></div></div></div><div id="toast"></div>
+<div class="mo" id="mo-crm-campaign"><div class="mbox"><div class="mhd"><div class="mtitle">Nouvelle campagne</div><button class="mcls" onclick="cm('mo-crm-campaign')">×</button></div><div class="mbdy"><p id="crm-camp-count"></p><div class="fi"><label>Nom</label><input id="crm-camp-name" placeholder="Ex. Kermesses 2027"></div><div class="fi"><label>Responsable</label><select id="crm-camp-owner"></select></div><div class="fi"><label>Objet du mail (facultatif)</label><input id="crm-new-subject" maxlength="180" placeholder="Ex. Votre kermesse 2027"></div><div class="fi"><label>Message</label><textarea id="crm-new-body" rows="6" maxlength="20000" placeholder="Bonjour…"></textarea></div><p class="v4-note">Le message est enregistré en brouillon. Rien ne part sans validation.</p></div><div class="mft"><button class="btn btn-p" onclick="crmSaveCampaign()">Créer la campagne</button></div></div></div><div class="mo" id="mo-crm-campaign-detail"><div class="mbox"><div class="mhd"><div class="mtitle" id="crm-campaign-title"></div><button class="mcls" onclick="cm('mo-crm-campaign-detail')">×</button></div><div class="mbdy" id="crm-camp-body"></div></div></div><div id="toast"></div>
 
 <script>
 // ══════════════════════════════════════════
@@ -688,6 +688,7 @@ const VERSIONS=new Map(), WRITE_BUSY=new Set();
 const rowKey=(table,id)=>table+':'+id;
 const idFilter=id=>'id=eq.'+encodeURIComponent(id);
 async function sGet(table,q=''){
+  if(CRM_SESSION&&['off_partenaires','off_crm_campaigns','off_crm_access','off_projets'].includes(table))await crmRefreshSession();
   const all=[];
   for(let offset=0;;offset+=500){
     const r=await fetch(`${SUPA}/rest/v1/${table}${q||'?select=*'}&limit=500&offset=${offset}`,{headers:crmHeaders(table),cache:'no-store'});
@@ -705,6 +706,7 @@ function writeError(err){
   return false;
 }
 async function sSave(table,data){
+  if(CRM_SESSION&&['off_partenaires','off_crm_campaigns','off_crm_access','off_projets'].includes(table)&&!await crmRefreshSession())return writeError(new Error('Connexion CRM indisponible. Réessaie.'));
   const k=rowKey(table,data.id);
   if(WRITE_BUSY.has(k))return writeError(new Error('Enregistrement en cours, réessaie.'));
   WRITE_BUSY.add(k);
@@ -902,7 +904,7 @@ async function doLogin(){
   }catch(e){g('lerr').textContent='Chargement impossible : '+e.message+' — réessaie.';}
 }
 g('pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
-function doLogout(){crmClearSession();CUR=null;g('pin').value='';g('sl').style.display='flex';g('sa').style.display='none';renderLogin();}
+function doLogout(){crmClearSession(true);CUR=null;g('pin').value='';g('sl').style.display='flex';g('sa').style.display='none';renderLogin();}
 
 // ══════════════════════════════════════════
 // NAV
@@ -1384,16 +1386,26 @@ function delProjectContact(pid,mid,ci){
 // CRM V5 — campagne = sélection figée des identifiants CRM, jamais une copie des fiches.
 let CRM_SESSION=null, CRM_CAMPAIGNS=[], CRM_SEL=new Set(), CRM_CAMPAIGN_OPEN=null, CRM_PERIOD='all', CRM_TOPIC='all', CRM_PIPE='all';
 function crmHeaders(table){const protectedTable=['off_partenaires','off_crm_campaigns','off_crm_access','off_projets'].includes(table);return protectedTable&&CRM_SESSION?.access_token?{...API_HEADERS,Authorization:'Bearer '+CRM_SESSION.access_token}:API_HEADERS;}
+const CRM_STORAGE='off_crm_session';
+let CRM_REFRESHING=null;
+function crmStored(){try{return JSON.parse(localStorage.getItem(CRM_STORAGE)||sessionStorage.getItem(CRM_STORAGE)||'null');}catch(e){return null;}}
+function crmRemember(){try{localStorage.setItem(CRM_STORAGE,JSON.stringify(CRM_SESSION));sessionStorage.removeItem(CRM_STORAGE);}catch(e){try{sessionStorage.setItem(CRM_STORAGE,JSON.stringify(CRM_SESSION));}catch(e){}}}
 function crmAuthRestore(){
-  try{const hash=new URLSearchParams(location.hash.slice(1));if(hash.has('access_token')){CRM_SESSION={access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token'),expires_at:Number(hash.get('expires_at'))||Date.now()/1000+3600};sessionStorage.setItem('off_crm_session',JSON.stringify(CRM_SESSION));history.replaceState(null,'',location.pathname+location.search);}else CRM_SESSION=JSON.parse(sessionStorage.getItem('off_crm_session')||'null');}catch(e){CRM_SESSION=null;}
+  try{const hash=new URLSearchParams(location.hash.slice(1));if(hash.has('access_token')){CRM_SESSION={access_token:hash.get('access_token'),refresh_token:hash.get('refresh_token'),expires_at:Number(hash.get('expires_at'))||Date.now()/1000+3600};crmRemember();history.replaceState(null,'',location.pathname+location.search);}else{CRM_SESSION=crmStored();if(CRM_SESSION)crmRemember();}}catch(e){CRM_SESSION=null;}
 }
 async function crmRefreshSession(){
   if(!CRM_SESSION)return false;
-  if(CRM_SESSION.expires_at>Date.now()/1000+90)return true;
-  if(!CRM_SESSION.refresh_token){crmClearSession();return false;}
-  try{const r=await fetch(SUPA+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:CRM_SESSION.refresh_token})});if(!r.ok)throw Error('Session expirée');CRM_SESSION=await r.json();CRM_SESSION.expires_at=CRM_SESSION.expires_at||Date.now()/1000+CRM_SESSION.expires_in;sessionStorage.setItem('off_crm_session',JSON.stringify(CRM_SESSION));return true;}catch(e){crmClearSession();return false;}
+  if(CRM_REFRESHING)return CRM_REFRESHING;
+  const refresh=async()=>{
+    const saved=crmStored();if(saved&&saved.expires_at>=CRM_SESSION.expires_at)CRM_SESSION=saved;
+    if(CRM_SESSION.expires_at>Date.now()/1000+90)return true;
+    if(!CRM_SESSION.refresh_token){crmClearSession();return false;}
+    try{const r=await fetch(SUPA+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:CRM_SESSION.refresh_token})});if(!r.ok){if(r.status===400||r.status===401||r.status===403)crmClearSession();return false;}CRM_SESSION=await r.json();CRM_SESSION.expires_at=CRM_SESSION.expires_at||Date.now()/1000+CRM_SESSION.expires_in;crmRemember();return true;}catch(e){return false;}
+  };
+  CRM_REFRESHING=(navigator.locks?navigator.locks.request('jungle-off-crm-refresh',refresh):refresh()).finally(()=>{CRM_REFRESHING=null;});
+  return CRM_REFRESHING;
 }
-function crmClearSession(){CRM_SESSION=null;CRM_CAMPAIGNS=[];PARTS=[];CRM_SEL.clear();try{sessionStorage.removeItem('off_crm_session');}catch(e){}}
+function crmClearSession(keepDevice=false){CRM_SESSION=null;CRM_CAMPAIGNS=[];PARTS=[];CRM_SEL.clear();if(!keepDevice){try{localStorage.removeItem(CRM_STORAGE);sessionStorage.removeItem(CRM_STORAGE);}catch(e){}}}
 async function crmMagicLink(){
   const email=g('crm-auth-email').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast('Adresse professionnelle invalide');return;}
   try{const redirect=location.origin+location.pathname;const r=await fetch(SUPA+'/auth/v1/otp?redirect_to='+encodeURIComponent(redirect),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:true})});if(!r.ok)throw Error('Envoi indisponible ('+r.status+')');toast('Vérifie ta boîte mail et ouvre le lien de connexion.');}catch(e){toast(e.message);}
@@ -1402,7 +1414,7 @@ async function crmLoadSecure(){
   if(!await crmRefreshSession())return false;
   try{const access=await sGet('off_crm_access','?select=email');if(!access.length){crmClearSession();toast('Adresse non autorisée au CRM.');return false;}const [pa,ca]=await Promise.all([sGet('off_partenaires','?order=name,id.asc'),sGet('off_crm_campaigns','?order=created_at.desc,id.asc')]);PARTS=pa.map(p=>({...p,crmProjects:p.crm_projects||[],interactions:p.interactions||[]}));CRM_CAMPAIGNS=ca;return true;}catch(e){toast('CRM indisponible : '+e.message);return false;}
 }
-function crmLoginPanel(){return '<section class="v4-section"><div class="v4-section-title"><h2>CRM · accès professionnel</h2></div><div class="card"><p>Connecte-toi avec une adresse autorisée. Le planning reste accessible avec ton PIN habituel.</p><div class="fi" style="margin-top:12px"><input type="email" id="crm-auth-email" placeholder="Adresse e-mail professionnelle" autocomplete="email"></div><button class="btn btn-p wf" onclick="crmMagicLink()">Recevoir un lien de connexion</button></div></section>';}
+function crmLoginPanel(){return '<section class="v4-section"><div class="v4-section-title"><h2>CRM · accès professionnel</h2></div><div class="card"><p>Activation unique sur cet appareil. Ensuite, retrouve le CRM avec ton PIN habituel, même après avoir fermé l’application.</p><div class="fi" style="margin-top:12px"><input type="email" id="crm-auth-email" placeholder="Adresse e-mail professionnelle" autocomplete="email"></div><button class="btn btn-p wf" onclick="crmMagicLink()">Activer le CRM sur cet appareil</button></div></section>';}
 function crmConfirmed(x){return !x.status||['confirme','realise','confirmee','realisee'].includes(x.status);}
 function crmMatches(p){
   if(TFILT==='late'&&!due(p))return false;if(!['all','late'].includes(TFILT)&&norm(p.cat)!==norm(TFILT)&&!(p.details?.tags||[]).some(t=>norm(t)===norm(TFILT)))return false;
@@ -1419,14 +1431,35 @@ function crmFilterSelect(id,items,value,handler){return '<select id="'+id+'" onc
 function crmToggle(id,checked){checked?CRM_SEL.add(id):CRM_SEL.delete(id);renderCRM();}
 function crmSelectVisible(){for(const p of PARTS.filter(crmMatches))CRM_SEL.add(p.id);renderCRM();}
 function crmCurrentTargets(){return PARTS.filter(p=>CRM_SEL.has(p.id));}
-function crmOpenCampaign(){if(!CRM_SESSION){toast('Connecte-toi au CRM pour créer une campagne');return;}const selected=crmCurrentTargets();if(!selected.length){toast('Sélectionne les contacts ou utilise Tout sélectionner');return;}g('crm-camp-name').value='';g('crm-camp-count').textContent=selected.length+' contacts sélectionnés';g('crm-camp-owner').innerHTML=MEMBERS.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===CUR?' selected':'')+'>'+esc(m.prenom)+'</option>').join('');om('mo-crm-campaign');}
+function crmOpenCampaign(){if(!CRM_SESSION){toast('Connecte-toi au CRM pour créer une campagne');return;}const selected=crmCurrentTargets();if(!selected.length){toast('Sélectionne les contacts ou utilise Tout sélectionner');return;}g('crm-camp-name').value='';g('crm-new-subject').value='';g('crm-new-body').value='';g('crm-camp-count').textContent=selected.length+' contacts sélectionnés';g('crm-camp-owner').innerHTML=MEMBERS.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===CUR?' selected':'')+'>'+esc(m.prenom)+'</option>').join('');om('mo-crm-campaign');}
 async function crmSaveCampaign(){
   const name=g('crm-camp-name').value.trim(),targets=crmCurrentTargets();if(!name||!targets.length){toast('Nom et contacts requis');return;}
-  const data={id:draftId('crm_campaign'),name,owner_id:g('crm-camp-owner').value,filters:{category:TFILT,activity:CRMITFILT,topic:CRM_TOPIC,period:CRM_PERIOD,pipeline:CRM_PIPE,search:CSEARCH},targets:targets.map(p=>({partnerId:p.id,status:'a_contacter'})),task_ids:[],project_id:null,mission_id:null};
+  const data={id:draftId('crm_campaign'),name,owner_id:g('crm-camp-owner').value,filters:{category:TFILT,activity:CRMITFILT,topic:CRM_TOPIC,period:CRM_PERIOD,pipeline:CRM_PIPE,search:CSEARCH,mail:{subject:g('crm-new-subject').value.trim(),body:g('crm-new-body').value.trim()}},targets:targets.map(p=>({partnerId:p.id,status:'a_contacter'})),task_ids:[],project_id:null,mission_id:null};
   if(!await sSave('off_crm_campaigns',data))return;updateRow(CRM_CAMPAIGNS,data);delete DRAFT_IDS.crm_campaign;CRM_SEL.clear();cm('mo-crm-campaign');renderCRM();crmShowCampaign(data.id);toast('Campagne créée, aucun message envoyé');
 }
 function crmCampaignCard(c){const n=c.targets.length,done=c.targets.filter(t=>['positif','negatif','fait'].includes(t.status)).length;return '<button class="v4-secondary" onclick="crmShowCampaign('+arg(c.id)+')"><span><b>'+esc(c.name)+'</b><br><small>'+done+' / '+n+' traités</small></span><span>›</span></button>';}
-function crmShowCampaign(id){const c=CRM_CAMPAIGNS.find(x=>x.id===id);if(!c)return;CRM_CAMPAIGN_OPEN=id;g('crm-campaign-title').textContent=c.name;const already=new Set(c.task_ids||[]);g('crm-camp-body').innerHTML='<div class="fi"><label>Associer une tâche existante</label><select id="crm-camp-task"><option value="">Sélectionner</option>'+TASKS.filter(t=>!already.has(t.id)).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join('')+'</select><button class="btn btn-g wf" onclick="crmLinkTask()">Rattacher la tâche</button></div><div class="fi"><label>Associer une mission de projet</label><select id="crm-camp-mission"><option value="">Sélectionner</option>'+PROJS.flatMap(p=>(p.missions||[]).map(m=>'<option value="'+esc(JSON.stringify([p.id,m.id]))+'">'+esc(p.name+' · '+m.text)+'</option>')).join('')+'</select><button class="btn btn-g wf" onclick="crmLinkMission()">Rattacher les contacts</button></div><div class="v4-section-title"><h2>Contacts · '+c.targets.length+'</h2></div>'+c.targets.map(t=>{const p=PARTS.find(p=>p.id===t.partnerId);return '<div class="card"><button class="v4-link" onclick="cm(\'mo-crm-campaign-detail\');openSheet('+arg(t.partnerId)+')">'+esc(p?.name||'Contact indisponible')+'</button><select aria-label="Avancement" onchange="crmCampaignStatus('+arg(c.id)+','+arg(t.partnerId)+',this.value)">'+Object.entries(MCONTACT_STATUS).map(([v,l])=>'<option value="'+v+'"'+(t.status===v?' selected':'')+'>'+l+'</option>').join('')+'</select></div>';}).join('');om('mo-crm-campaign-detail');}
+function crmShowCampaign(id){const c=CRM_CAMPAIGNS.find(x=>x.id===id);if(!c)return;CRM_CAMPAIGN_OPEN=id;g('crm-campaign-title').textContent=c.name;const already=new Set(c.task_ids||[]);g('crm-camp-body').innerHTML=crmCampaignMailPanel(c)+'<div class="fi"><label>Associer une tâche existante</label><select id="crm-camp-task"><option value="">Sélectionner</option>'+TASKS.filter(t=>!already.has(t.id)).map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join('')+'</select><button class="btn btn-g wf" onclick="crmLinkTask()">Rattacher la tâche</button></div><div class="fi"><label>Associer une mission de projet</label><select id="crm-camp-mission"><option value="">Sélectionner</option>'+PROJS.flatMap(p=>(p.missions||[]).map(m=>'<option value="'+esc(JSON.stringify([p.id,m.id]))+'">'+esc(p.name+' · '+m.text)+'</option>')).join('')+'</select><button class="btn btn-g wf" onclick="crmLinkMission()">Rattacher les contacts</button></div><div class="v4-section-title"><h2>Contacts · '+c.targets.length+'</h2></div>'+c.targets.map(t=>{const p=PARTS.find(p=>p.id===t.partnerId);return '<div class="card"><button class="v4-link" onclick="cm(\'mo-crm-campaign-detail\');openSheet('+arg(t.partnerId)+')">'+esc(p?.name||'Contact indisponible')+'</button>'+crmMailTargetLabel(t)+'<select aria-label="Avancement" onchange="crmCampaignStatus('+arg(c.id)+','+arg(t.partnerId)+',this.value)">'+Object.entries(MCONTACT_STATUS).map(([v,l])=>'<option value="'+v+'"'+(t.status===v?' selected':'')+'>'+l+'</option>').join('')+'</select></div>';}).join('');om('mo-crm-campaign-detail');}
+
+let CRM_MAIL_BUSY=false;
+function crmMailTargetLabel(t){const label={sent:'✓ E-mail envoyé',sending:'À vérifier dans Gmail',unknown:'À vérifier dans Gmail',rejected:'Envoi refusé'}[t.mail?.state];return label?'<p class="v4-note">'+esc(label)+'</p>':'';}
+function crmMailEligible(c){const seen=new Set(c.targets.filter(t=>t.mail?.email).map(t=>t.mail.email));return c.targets.filter(t=>{if(t.mail?.state)return false;const p=PARTS.find(p=>p.id===t.partnerId),email=String(p?.email||'').trim().toLowerCase(),d=p?.details||{};if(!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(email)||seen.has(email)||[d.do_not_contact,d.unsubscribed,d.opt_out,d.email_opt_out].some(x=>x===true||x==='true')||(d.tags||[]).some(t=>/désinscrit|desinscrit|ne pas contacter|opt.out|opposition/i.test(String(t))))return false;seen.add(email);return true;});}
+function crmCampaignMailPanel(c){const m=c.filters?.mail||{},n=crmMailEligible(c).length,done=c.targets.filter(t=>t.mail?.state==='sent').length;return '<div class="card"><div class="v4-section-title"><h2>✉️ E-mail de campagne</h2></div><p class="v4-note">Expéditeur : junglepark42@gmail.com · '+done+' envoyé(s) · '+n+' adresse(s) éligible(s)</p><div class="fi"><label>Objet</label><input id="crm-mail-subject" maxlength="180" value="'+esc(m.subject||'')+'"></div><div class="fi"><label>Message</label><textarea id="crm-mail-body" rows="7" maxlength="20000">'+esc(m.body||'')+'</textarea></div><div class="v4-note">Les mails partent séparément, sans exposer la liste des destinataires. Une mention de désinscription est ajoutée.</div><button class="btn btn-g wf" onclick="crmSaveMailDraft()">Enregistrer le brouillon</button><button class="btn btn-p wf" id="crm-mail-send" onclick="crmSendMailBatch()" '+(!n||CRM_MAIL_BUSY?'disabled':'')+'>Envoyer '+Math.min(n,25)+' e-mail(s)</button><p class="v4-note" id="crm-mail-status">Connexion Gmail : vérifiée au moment de l’envoi.</p></div>';}
+async function crmSaveMailDraft(){const id=CRM_CAMPAIGN_OPEN,subject=g('crm-mail-subject').value.trim(),body=g('crm-mail-body').value.trim();if(subject.length>180||body.length>20000||/[\r\n]/.test(subject)){toast('Objet ou message invalide');return false;}const ok=await crmCampaignChange(id,c=>{c.filters={...(c.filters||{}),mail:{subject,body}};});if(ok)toast('Brouillon enregistré');return ok;}
+async function crmMailAPI(data){if(!await crmRefreshSession())throw Error('Connexion CRM indisponible');const r=await fetch(SUPA+'/functions/v1/off-crm-gmail',{method:'POST',headers:{...crmHeaders('off_crm_campaigns'),'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Service Gmail indisponible ('+r.status+')');return j;}
+async function crmSendMailBatch(){
+ if(CRM_MAIL_BUSY)return;
+ const id=CRM_CAMPAIGN_OPEN,c=CRM_CAMPAIGNS.find(x=>x.id===id);if(!c)return;
+ const subject=g('crm-mail-subject').value.trim(),body=g('crm-mail-body').value.trim(),targets=crmMailEligible(c).slice(0,25);
+ if(!subject||!body||!targets.length){toast('Renseigne l’objet et le message');return;}
+ CRM_MAIL_BUSY=true;let sent=0,historyMissing=0;
+ try{if(!await crmSaveMailDraft())return;const st=await crmMailAPI({action:'status'});if(!st.configured){toast('Gmail doit être autorisé une première fois par Hervé. Aucun mail envoyé.',7500);return;}
+ if(!confirm('Envoyer depuis '+st.sender+' à '+targets.length+' contacts, un message individuel par adresse ?'))return;
+ for(const t of targets){const status=g('crm-mail-status');if(status)status.textContent='Envoi '+(sent+1)+' / '+targets.length;const j=await crmMailAPI({action:'send',campaign_id:id,partner_id:t.partnerId,subject,body});if(j.sent)sent++;if(!j.history)historyMissing++;}
+ toast(sent+' e-mail(s) envoyé(s)'+(historyMissing?' · '+historyMissing+' historique(s) à vérifier':''));
+ }catch(e){toast(sent+' envoi(s) confirmé(s). '+e.message,7500);}
+ finally{CRM_MAIL_BUSY=false;await crmLoadSecure();renderCRM();crmShowCampaign(id);}
+}
+
 async function crmCampaignChange(id,mutate){const old=CRM_CAMPAIGNS.find(x=>x.id===id);if(!old)return false;const c=clone(old);if(mutate(c)===false)return false;if(!await sSave('off_crm_campaigns',c))return false;updateRow(CRM_CAMPAIGNS,c);renderCRM();crmShowCampaign(id);return true;}
 async function crmCampaignStatus(id,partnerId,status){
  if(!MCONTACT_STATUS[status]||!await crmRefreshSession())return;
@@ -1456,7 +1489,7 @@ function renderCRM(){
   ];
   let data=PARTS.filter(crmMatches);
 
-  el.innerHTML=`<div class="row-hd"><div class="pgtitle"><em>🤝</em> CRM</div><div style="display:flex;gap:6px"><button class="btn btn-g btn-sm" onclick="crmOpenCampaign()">Campagne</button><button class="btn btn-p btn-sm" onclick="openAddPart()">+ Contact</button></div></div>${!CRM_SESSION?crmLoginPanel():'<button class="v4-link" onclick="crmClearSession();CRM_LOCKED=true;renderCRM()">Déconnecter le CRM</button>'}
+  el.innerHTML=`<div class="row-hd"><div class="pgtitle"><em>🤝</em> CRM</div><div style="display:flex;gap:6px"><button class="btn btn-g btn-sm" onclick="crmOpenCampaign()">Campagne</button><button class="btn btn-p btn-sm" onclick="openAddPart()">+ Contact</button></div></div>${!CRM_SESSION?crmLoginPanel():'<button class="v4-link" onclick="crmClearSession();CRM_LOCKED=true;renderCRM()">Désactiver le CRM sur cet appareil</button>'}
     <div class="fi"><input type="search" placeholder="🔍 Rechercher..." value="${esc(CSEARCH)}" id="crm-search" oninput="CSEARCH=this.value;const pos=this.selectionStart;renderCRM();const inp=g('crm-search');inp.focus();try{inp.setSelectionRange(pos,pos)}catch(e){}"></div>
     <div class="fscroll">
       <button class="chip${TFILT==='all'?' on':''}" onclick="TFILT='all';renderCRM()">Tous (${PARTS.length})</button>
