@@ -19,8 +19,18 @@ const entry=(ds)=>"({ds:'"+ds+"',d:new Date('"+ds+"T12:00:00'),entries:planEntri
 await test('render day and week read-only, real 9 to 18 blocks',()=>{
  const snapshot=get('[TASKS,PROJS,TS]');
  const day=run("v5Calendar(["+entry(tuesday)+"],'day')"),week=run("v5Calendar(["+entry(monday)+","+entry(tuesday)+"],'week')");
- assert.match(day,/09:00/);assert.match(day,/18:00/);assert.match(day,/height:60px/);assert.match(day,/RDV/);assert.match(day,/Tapisserie/);
+ assert.match(day,/09:00/);assert.match(day,/18:00/);assert.match(day,/data-v5-scale=/);assert.match(day,/v5-card-time/);assert.match(week,/height:60px/);assert.match(day,/RDV/);assert.match(day,/Tapisserie/);
  assert.match(week,/data-v5-date="2027-01-04"/);assert.match(week,/data-v5-date="2027-01-05"/);assert.deepEqual(get('[TASKS,PROJS,TS]'),snapshot);assert.equal(calls.length,0);
+});
+await test('readable small cards and reversible adaptive time scale',()=>{
+ const events="[{title:'Point équipe',kind:'task',plan:{start:'10:00',end:'10:10'},people:['ines']},{title:'Important — Remplir le plan de communication',kind:'task',plan:{start:'10:10',end:'10:30'},people:['ines']},{title:'Démonter et ranger les décorations de Noël',kind:'task',plan:{start:'13:00',end:'15:30'},people:['ines','herve']}]";
+ const scale=run("v5DayScale("+events+",540,1080)");
+ ctx.testScale=scale;
+ assert.ok(run("v5Y(testScale,610)-v5Y(testScale,600)")>=85);
+ assert.ok(run("v5Y(testScale,630)-v5Y(testScale,610)")>=105);
+ assert.ok(run("v5Y(testScale,930)-v5Y(testScale,780)")<200);
+ for(const t of [540,585,600,605,610,625,630,750,780,930,1080])assert.ok(Math.abs(run("v5Minute(testScale,v5Y(testScale,"+t+"))")-t)<1e-8);
+ assert.deepEqual(get("v5DropRange({start:'10:00',end:'10:10'},'2027-01-04',v5Minute(testScale,v5Y(testScale,630))-600,540,1080)"),{date:monday,start:'10:30',end:'10:40'});
 });
 await test('overlapping slots have separate lanes',()=>{const out=get("v5Lanes("+entry(tuesday)+".entries).map(x=>[x.e.title,x.lane,x.count])");assert.ok(out.filter(x=>['DLC','Tapisserie'].includes(x[0])).every(x=>x[2]===2));});
 await test('snap by quarters with original 20 minute offset and duration',()=>{const ref="{date:'2027-01-04',start:'10:20',end:'10:40'}";assert.deepEqual(get("v5DropRange("+ref+",'2027-01-05',30,540,1080)"),{date:tuesday,start:'10:50',end:'11:10'});assert.deepEqual(get("v5DropRange("+ref+",'2027-01-05',0,540,1080)"),{date:tuesday,start:'10:20',end:'10:40'});});
