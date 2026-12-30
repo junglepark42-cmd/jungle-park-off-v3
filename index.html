@@ -417,6 +417,19 @@ html,body{background:#f4f6f1!important;color:var(--tx)!important}
 @media(max-width:760px){.v4-layout{grid-template-columns:1fr;gap:22px}.v4-main,.v4-aside{gap:17px}.v4-hero h1{font-size:28px}.v4-week{gap:4px;margin-bottom:19px}.v4-day strong{font-size:18px}.v4-day{padding:8px 0 5px}.v4-day span{font-size:9px}.v4-event-text strong{font-size:13px}.v4-event-card{padding:8px}.v4-time{width:36px}.v4-time b{font-size:12px}.v4-event{gap:7px}.v4-section-title h2{font-size:16px}.v4-hero{margin:3px 0 14px}.v4-project{padding:10px}}
 </style>
 
+<style>
+.v4-workspace-nav{display:flex;align-items:center;gap:7px;min-width:0}
+.v4-workspace-tab{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dce5dc;border-radius:11px;background:#f7f9f6;color:#315849;min-height:38px;padding:8px 13px;font-size:12px;font-weight:650;white-space:nowrap;cursor:pointer}
+.v4-workspace-tab svg{width:18px;height:18px;flex-shrink:0}
+.v4-workspace-tab[aria-pressed="true"]{background:#315849;color:#fff;border-color:#315849}
+#pg-crm,#pg-com{max-width:1180px;width:100%;margin:auto;padding:clamp(16px,3vw,34px)}
+.v4-pub-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.v4-pub-heading h1{font-size:clamp(23px,3vw,34px);line-height:1.15;letter-spacing:-.7px;color:#263e31}
+.v4-pub-heading p{font-size:12px;color:#718174;margin-top:5px}
+.v4-pub-status{font-size:10px;font-weight:650;white-space:nowrap}
+.v4-pub-list .v4-event-card{background:#fff}
+@media(max-width:600px){#sa .bar{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 14px}.bar-logo{grid-column:1;grid-row:1}.bar-right{grid-column:2;grid-row:1}.v4-workspace-nav{grid-column:1/-1;grid-row:2;gap:8px}.v4-workspace-tab{flex:1;min-height:34px;padding:6px 9px}.v4-pub-heading h1{font-size:23px}.v4-pub-heading .btn{flex-shrink:0}}
+</style>
 </head>
 <body>
 
@@ -444,6 +457,10 @@ html,body{background:#f4f6f1!important;color:var(--tx)!important}
 <div id="sa">
   <div class="bar">
     <div class="bar-logo">🌿 Jungle <span>OFF.</span></div>
+    <nav class="v4-workspace-nav" aria-label="Espaces métier">
+      <button class="v4-workspace-tab" data-workspace-page="crm" onclick="v4Nav('crm')" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg><span>CRM</span></button>
+      <button class="v4-workspace-tab" data-workspace-page="com" onclick="v4Nav('com')" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m4 5h4m-4 3h7"/></svg><span>Publications</span></button>
+    </nav>
     <div class="bar-right">
       <div class="bar-user" id="tu"></div>
       <button class="v4-menu-btn" onclick="v4Menu()" aria-label="Menu">☰</button>
@@ -675,7 +692,7 @@ const PLI={fb:'📘',ig:'📸',tk:'🎵',gb:'🔍'};
 const PKI={jungle:'🌿',sweety:'🍭',both:'🌿🍭'};
 const DF=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 
-let CUR=null,WK=0,COMWK=0;
+let CUR=null,WK=0,COMWK=0,COMMO=0;
 let TASKS=[],PROJS=[],PARTS=[],PUBS=[];
 let TS={};
 let TFILT='all',CRMITFILT='all',CSEARCH='',COMPARK='all',COMVIEW='sem',TTAB='sem',TASKOWNER='all';
@@ -1473,7 +1490,7 @@ async function delInter(pid,iid){
 // ══════════════════════════════════════════
 function renderCom(){
   const el=g('pg-com');if(!el)return;
-  el.innerHTML=`<div class="row-hd"><div class="pgtitle"><em>📣</em> Com</div><button class="btn btn-p btn-sm" onclick="openAddPub()">+ Publication</button></div>
+  el.innerHTML=`<div class="v4-pub-heading"><div><h1>Publications</h1><p>Planning réseaux sociaux · Jungle et Sweety</p></div><button class="btn btn-p btn-sm" onclick="openAddPub()">+ Publication</button></div>
     <div class="tabs"><button class="tab${COMVIEW==='sem'?' on':''}" onclick="COMVIEW='sem';renderCom()">Semaine</button><button class="tab${COMVIEW==='mois'?' on':''}" onclick="COMVIEW='mois';renderCom()">Mois</button></div>
     <div class="fscroll"><button class="chip${COMPARK==='all'?' on':''}" onclick="COMPARK='all';renderCom()">Tous</button><button class="chip${COMPARK==='jungle'?' on':''}" onclick="COMPARK='jungle';renderCom()">🌿 Jungle</button><button class="chip${COMPARK==='sweety'?' on':''}" onclick="COMPARK='sweety';renderCom()">🍭 Sweety</button></div>
     <div id="com-obj"></div><div id="com-ct"></div>`;
@@ -1485,10 +1502,10 @@ function buildCom(){
 
   if(COMVIEW==='mois'){
     const now=new Date();
-    const base=new Date(now.getFullYear(),now.getMonth()+COMWK,1);
+    const base=new Date(now.getFullYear(),now.getMonth()+COMMO,1);
     const monthStart=new Date(base.getFullYear(),base.getMonth(),1);
     const monthEnd=new Date(base.getFullYear(),base.getMonth()+1,0);
-    const ds=monthStart.toISOString().slice(0,10),de=monthEnd.toISOString().slice(0,10);
+    const ds=dateISO(monthStart),de=dateISO(monthEnd);
     let pubs=PUBS.filter(p=>p.date>=ds&&p.date<=de);
     if(COMPARK!=='all')pubs=pubs.filter(p=>(p.park||'jungle')===COMPARK||(p.park||'jungle')==='both');
 
@@ -1513,7 +1530,7 @@ function buildCom(){
     const totalMonth=pubs.length;
     const missingWeeks=weekStarts.filter(ws=>{
       const we=new Date(ws); we.setDate(we.getDate()+6);
-      const wds=ws.toISOString().slice(0,10), wde=we.toISOString().slice(0,10);
+      const wds=dateISO(ws), wde=dateISO(we);
       return parks.some(pk=>{
         const n=pubs.filter(p=>{
           const v=p.park||'jungle';
@@ -1529,7 +1546,7 @@ function buildCom(){
           <div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px">Vision mensuelle</div>
           <div style="font-family:var(--font2);font-size:18px;font-weight:800;margin-top:2px;text-transform:capitalize">${monthLabel}</div>
         </div>
-        <div style="display:flex;gap:6px"><button class="wkbtn" onclick="COMWK--;renderCom()">‹</button><button class="wkbtn" onclick="COMWK++;renderCom()">›</button></div>
+        <div style="display:flex;gap:6px"><button class="wkbtn" onclick="COMMO--;renderCom()">‹</button><button class="wkbtn" onclick="COMMO=0;renderCom()">Ce mois</button><button class="wkbtn" onclick="COMMO++;renderCom()">›</button></div>
       </div>
       <div class="kgrid" style="margin-bottom:12px">
         <div class="kpi"><div class="kv" style="color:var(--ac)">${totalMonth}</div><div class="kl">Publications du mois</div></div>
@@ -1547,7 +1564,7 @@ function buildCom(){
 
     ct.innerHTML=weekStarts.map((ws,idx)=>{
       const we=new Date(ws); we.setDate(we.getDate()+6);
-      const wds=ws.toISOString().slice(0,10), wde=we.toISOString().slice(0,10);
+      const wds=dateISO(ws), wde=dateISO(we);
       const weekPubs=pubs.filter(p=>p.date>=wds&&p.date<=wde);
       const issues=parks.map(pk=>{
         const n=weekPubs.filter(p=>{const v=p.park||'jungle';return v===pk||v==='both';}).length;
@@ -1576,7 +1593,7 @@ function buildCom(){
                     ${plats?`<span style="font-size:13px">${plats}</span>`:''}
                     <div style="flex:1;min-width:0">
                       <div class="pub-nm">${esc(p.name)}</div>
-                      <div class="pub-meta">${p.resp||''}${p.date?' · '+p.date:''}</div>
+                      <div class="pub-meta">${esc(MEMBERS.find(m=>m.id===p.resp)?.prenom||p.resp||'')}${p.date?' · '+p.date:''}</div>
                     </div>
                     <button class="pub-edit" onclick="openEditPub('${p.id}')">✏️</button>
                   </div>
@@ -1592,7 +1609,7 @@ function buildCom(){
   }
 
   const days=wkdays(COMWK);
-  const ds=days[0].toISOString().slice(0,10),de=days[6].toISOString().slice(0,10);
+  const ds=dateISO(days[0]),de=dateISO(days[6]);
   let pubs=PUBS.filter(p=>p.date>=ds&&p.date<=de);
   if(COMPARK!=='all')pubs=pubs.filter(p=>(p.park||'jungle')===COMPARK||(p.park||'jungle')==='both');
   obj.innerHTML=`<div class="objbox"><div style="font-size:10px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Objectif 3 pubs / parc / semaine</div>
@@ -1605,21 +1622,21 @@ function buildCom(){
   </div>`;
   ct.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
     <div style="font-family:var(--font2);font-size:13px;font-weight:700">${fmt(days[0])} – ${fmt(days[6])}</div>
-    <div style="display:flex;gap:6px"><button class="wkbtn" onclick="COMWK--;renderCom()">‹</button><button class="wkbtn" onclick="COMWK++;renderCom()">›</button></div>
+    <div style="display:flex;gap:6px"><button class="wkbtn" onclick="COMWK--;renderCom()">‹</button><button class="wkbtn" onclick="COMWK=0;renderCom()">Cette semaine</button><button class="wkbtn" onclick="COMWK++;renderCom()">›</button></div>
   </div>
   ${days.map((d,i)=>{
-    const dstr=d.toISOString().slice(0,10),isT=dstr===td();
+    const dstr=dateISO(d),isT=dstr===td();
     const dp=pubs.filter(p=>p.date===dstr);
     return`<div class="daycol">
       <div class="dayhd${isT?' tod':''}">
         <div><span class="daylbl" style="${isT?'color:var(--ac)':''}">${DF[i]}</span> <span style="font-size:11px;color:var(--t2)">${fmt(d)}</span>${dp.length?` <span class="tag tag-ac">${dp.length}</span>`:''}</div>
         <button class="btn btn-g btn-xs" onclick="openPubDate('${dstr}')">+</button>
       </div>
-      ${dp.length?`<div style="padding:0 14px 10px">${dp.map(p=>{const st=COMST[p.status]||COMST.idee;const plats=(p.platforms||[]).map(pl=>PLI[pl]||'').join('');return`<div class="pubrow"><div class="pub-top"><span style="font-size:16px">${PKI[p.park||'jungle']}</span>${plats?`<span style="font-size:13px">${plats}</span>`:''}<div style="flex:1;min-width:0"><div class="pub-nm">${esc(p.name)}</div><div class="pub-meta">${p.resp||''}${p.date?' · '+p.date:''}</div></div><button class="pub-edit" onclick="openEditPub('${p.id}')">✏️</button></div><select class="pub-st" style="color:${st.c}" onchange="setPubSt('${p.id}',this.value)">${Object.entries(COMST).map(([k,v])=>`<option value="${k}"${p.status===k?' selected':''}>${v.l}</option>`).join('')}</select></div>`;}).join('')}</div>`:''}
+      ${dp.length?`<div style="padding:0 14px 10px">${dp.map(p=>{const st=COMST[p.status]||COMST.idee;const plats=(p.platforms||[]).map(pl=>PLI[pl]||'').join('');return`<div class="pubrow"><div class="pub-top"><span style="font-size:16px">${PKI[p.park||'jungle']}</span>${plats?`<span style="font-size:13px">${plats}</span>`:''}<div style="flex:1;min-width:0"><div class="pub-nm">${esc(p.name)}</div><div class="pub-meta">${esc(MEMBERS.find(m=>m.id===p.resp)?.prenom||p.resp||'')}${p.date?' · '+p.date:''}</div></div><button class="pub-edit" onclick="openEditPub('${p.id}')">✏️</button></div><select class="pub-st" style="color:${st.c}" onchange="setPubSt('${p.id}',this.value)">${Object.entries(COMST).map(([k,v])=>`<option value="${k}"${p.status===k?' selected':''}>${v.l}</option>`).join('')}</select></div>`;}).join('')}</div>`:''}
     </div>`;
   }).join('')}`;
 }
-async function setPubSt(id,v){const original=PUBS.find(x=>x.id===id);if(!original)return;const p={...original,status:v};if(await dbPub(p))updateRow(PUBS,p);renderCom();renderHome();}
+async function setPubSt(id,v){const original=PUBS.find(x=>x.id===id);if(!original)return;const p={...original,status:v};if(await dbPub(p))updateRow(PUBS,p);renderCom();refreshPlanning();}
 function togPlat(pl){const btn=g('pl-'+pl);if(btn)btn.classList.toggle('on');updPlats();}
 function updPlats(){
   const s=['fb','ig','tk','gb'].filter(pl=>g('pl-'+pl)?.classList.contains('on'));
@@ -1630,7 +1647,7 @@ function setPlats(arr){resetPlats();(arr||[]).forEach(pl=>g('pl-'+pl)?.classList
 function openAddPub(ds){
   delete DRAFT_IDS.publication;
   g('mpub-ttl').textContent='Nouvelle publication';PUBEDIT=null;
-  g('pub-name').value='';g('pub-date').value=ds||td();g('pub-park').value='jungle';
+  g('pub-name').value='';g('pub-date').value=ds||td();g('pub-park').value=COMPARK==='sweety'?'sweety':'jungle';
   g('pub-st').value='idee';g('pub-desc').value='';resetPlats();fillSel('pub-resp',CUR);om('mo-pub');
 }
 function openPubDate(ds){openAddPub(ds);}
@@ -1645,7 +1662,7 @@ async function savePub(){
   const name=g('pub-name').value.trim();if(!name){toast('⚠️ Titre obligatoire');return;}
   let plats=[];try{plats=JSON.parse(g('pub-plats').value||'[]');}catch(e){}
   const data={id:PUBEDIT||draftId('publication'),name,date:g('pub-date').value,park:g('pub-park').value,resp:g('pub-resp').value,status:g('pub-st').value,platforms:plats,desc:g('pub-desc').value,vues:PUBS.find(p=>p.id===PUBEDIT)?.vues||'',likes:PUBS.find(p=>p.id===PUBEDIT)?.likes||'',comments:PUBS.find(p=>p.id===PUBEDIT)?.comments||'',shares:PUBS.find(p=>p.id===PUBEDIT)?.shares||''};
-  if(!await dbPub(data))return;updateRow(PUBS,data);cm('mo-pub');renderCom();renderHome();toast('✅ Publication sauvegardée');
+  if(!await dbPub(data))return;updateRow(PUBS,data);cm('mo-pub');renderCom();refreshPlanning();toast('✅ Publication sauvegardée');
 }
 
 // ══════════════════════════════════════════
@@ -1739,6 +1756,7 @@ function v4Nav(page){
   V4_PAGE=page;
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.ni').forEach(n=>n.classList.toggle('on',n.dataset.page===page));
+  document.querySelectorAll('.v4-workspace-tab').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.workspacePage===page)));
   const pg=page==='projects'||page==='planning'||page==='tasks'?'tasks':page==='teamview'?'team':page;
   g('pg-'+pg).classList.add('on');
   if(page==='projects'){TTAB='proj';renderTasks();}
@@ -1746,7 +1764,8 @@ function v4Nav(page){
   else if(page==='tasks'){TTAB='list';renderTasks();}
   else if(page==='teamview'){renderTeam();}
   else if(page==='home')renderHome();
-  else if(page==='crm')refreshCRMData();
+  else if(page==='crm'){renderCRM();refreshCRMData();}
+  else if(page==='com')renderCom();
   window.scrollTo?.(0,0);
 }
 function v4Menu(){om('mo-v4-menu');}
@@ -1775,7 +1794,7 @@ function v4Check(e){
 function v4Row(e,timed=false){
   const [icon,cat,bg,color]=v4Cat(e),check=v4Check(e),open=v4Detail(e);
   const own=TASKOWNER==='all'||e.people.length>1?memberNames(e.people):'';
-  const sub=[e.kind==='slot'?e.p.name:e.kind==='mission'?'Échéance mission':e.kind==='deadline'?'Échéance projet':e.kind==='pub'?'Publication':e.task?.cat==='rdv'?'Rendez-vous':e.kind==='routine'?'Routine':'',own].filter(Boolean).join(' · ');
+  const sub=[e.kind==='slot'?e.p.name:e.kind==='mission'?'Échéance mission':e.kind==='deadline'?'Échéance projet':e.kind==='pub'?[(PKI[e.pub?.park||'jungle']||''),COMST[e.pub?.status]?.l||'Publication'].filter(Boolean).join(' · '):e.task?.cat==='rdv'?'Rendez-vous':e.kind==='routine'?'Routine':'',own].filter(Boolean).join(' · ');
   return '<div class="v4-event '+(timed?'timed':'')+(e.done?' completed':'')+'">'+(timed?'<div class="v4-time"><b>'+esc(slotStart(e))+'</b><small>'+esc(slotEnd(e))+'</small></div>':'')+'<div class="v4-event-card" style="--event-bg:'+bg+';--event-color:'+color+'"><button class="v4-event-open" onclick="'+open+'"><span class="v4-event-icon">'+icon+'</span><span class="v4-event-text"><strong>'+esc(e.title)+'</strong>'+(sub?'<small>'+esc(sub)+'</small>':'')+((e.task&&priorityValue(e.task)<2&&!e.done)?'<small class="v4-priority">Prioritaire</small>':'')+'</span></button>'+(check?'<button class="v4-check '+(e.done?'checked':'')+'" aria-label="'+(e.done?'Rouvrir':'Terminer')+'" onclick="'+check+'">'+(e.done?'✓':'')+'</button>':'<button class="v4-chevron" aria-label="Ouvrir" onclick="'+open+'">›</button>')+'</div></div>';
 }
 function v4Project(p){
@@ -1835,14 +1854,16 @@ function jumpNextOff(ds){
 }
 function v4DayView(sel){
   const timed=sel.entries.filter(e=>hasTimes(e)).sort((a,b)=>slotStart(a).localeCompare(slotStart(b)));
-  const freeAll=sel.entries.filter(e=>!hasTimes(e)&&!e.done).sort((a,b)=>(a.task?priorityValue(a.task):1)-(b.task?priorityValue(b.task):1));
+  const freeAll=sel.entries.filter(e=>e.kind!=='pub'&&!hasTimes(e)&&!e.done).sort((a,b)=>(a.task?priorityValue(a.task):1)-(b.task?priorityValue(b.task):1));
   const hidden=(!offDay(sel.ds)&&sel.ds>=td())?freeAll.filter(e=>e.kind==='routine'):[];const free=freeAll.filter(e=>!hidden.includes(e));
-  const done=sel.entries.filter(e=>!hasTimes(e)&&e.done);
+  const done=sel.entries.filter(e=>e.kind!=='pub'&&!hasTimes(e)&&e.done);
   let timeline='',pause=false;
   const rows=[...timed.map(e=>({time:slotStart(e),html:v4Row(e,true)})),...v4FreeGaps(sel.ds,timed).map(s=>({time:s.start,html:'<div class="v4-event timed"><div class="v4-time"><b>'+s.start+'</b><small>'+s.end+'</small></div><button class="v4-gap" onclick="openAppointment('+arg(sel.ds)+','+arg(s.start)+','+arg(s.end)+')"><span>Non réservé</span><small>+ Réserver</small></button></div>'}))].sort((a,b)=>a.time.localeCompare(b.time));
   for(const row of rows){if(!pause&&row.time>='13:00'&&offDay(sel.ds)){timeline+='<div class="v4-pause"><small>12:30</small><span>Pause déjeuner</span><small>13:00</small></div>';pause=true;}timeline+=row.html;}
   const morning=offDay(sel.ds)?'<div class="v4-day-rule">10h – 12h30 · Administratif & développement <br>13h – 16h · Opérationnel & rendez-vous</div>':'<div class="v4-day-rule">'+(schoolHoliday(sel.ds)?'Vacances scolaires · Mode exploitation':'Pas de plage OFF standard')+' · Les exceptions restent possibles. <button class="v4-link" onclick="jumpNextOff('+arg(sel.ds)+')">Prochain OFF ›</button></div>';
-  return '<section class="v4-section"><div class="v4-section-title"><h2>Mon agenda</h2><button class="v4-link" onclick="openAppointment('+arg(sel.ds)+')">+ Rendez-vous</button></div>'+morning+(timeline||'<div class="v4-empty">Aucun horaire réservé.</div>')+'</section>'+v4Suggestions(sel)+'<section class="v4-section"><div class="v4-section-title"><h2>À placer dans la journée <small>'+free.length+'</small></h2><button class="v4-link" onclick="openTaskDate('+arg(sel.ds)+')">+ Tâche</button></div>'+(free.length?(V4_ALL_UNPLANNED?free:free.slice(0,5)).map(e=>v4Row(e)).join('')+(free.length>5?'<button class="v4-link" onclick="V4_ALL_UNPLANNED=!V4_ALL_UNPLANNED;refreshPlanning()">'+(V4_ALL_UNPLANNED?'Réduire':'Voir les '+(free.length-5)+' autres actions')+'</button>':''):'<div class="v4-empty">Aucune action non planifiée.</div>')+(hidden.length?'<button class="v4-link" onclick="V4_HOLIDAY_ROUTINES=!V4_HOLIDAY_ROUTINES;refreshPlanning()">'+(V4_HOLIDAY_ROUTINES?'Masquer':'Voir')+' '+hidden.length+' routine(s) hors OFF</button>'+(V4_HOLIDAY_ROUTINES?hidden.map(e=>v4Row(e)).join(''):''):'')+(done.length?'<button class="v4-link" onclick="PLAN_SHOW_DONE=!PLAN_SHOW_DONE;refreshPlanning()">'+(PLAN_SHOW_DONE?'Masquer':'Voir')+' '+done.length+' terminée(s)</button>'+(PLAN_SHOW_DONE?done.map(e=>v4Row(e)).join(''):''):'')+'</section>';
+  const publications=sel.entries.filter(e=>e.kind==='pub');
+  const pubSection=publications.length?'<section class="v4-section v4-pub-list"><div class="v4-section-title"><h2>Publications du jour</h2><button class="v4-link" onclick="v4Nav(\'com\')">Planning réseaux ›</button></div>'+publications.map(e=>v4Row(e)).join('')+'</section>':'';
+  return '<section class="v4-section"><div class="v4-section-title"><h2>Mon agenda</h2><button class="v4-link" onclick="openAppointment('+arg(sel.ds)+')">+ Rendez-vous</button></div>'+morning+(timeline||'<div class="v4-empty">Aucun horaire réservé.</div>')+'</section>'+v4Suggestions(sel)+'<section class="v4-section"><div class="v4-section-title"><h2>À placer dans la journée <small>'+free.length+'</small></h2><button class="v4-link" onclick="openTaskDate('+arg(sel.ds)+')">+ Tâche</button></div>'+(free.length?(V4_ALL_UNPLANNED?free:free.slice(0,5)).map(e=>v4Row(e)).join('')+(free.length>5?'<button class="v4-link" onclick="V4_ALL_UNPLANNED=!V4_ALL_UNPLANNED;refreshPlanning()">'+(V4_ALL_UNPLANNED?'Réduire':'Voir les '+(free.length-5)+' autres actions')+'</button>':''):'<div class="v4-empty">Aucune action non planifiée.</div>')+(hidden.length?'<button class="v4-link" onclick="V4_HOLIDAY_ROUTINES=!V4_HOLIDAY_ROUTINES;refreshPlanning()">'+(V4_HOLIDAY_ROUTINES?'Masquer':'Voir')+' '+hidden.length+' routine(s) hors OFF</button>'+(V4_HOLIDAY_ROUTINES?hidden.map(e=>v4Row(e)).join(''):''):'')+(done.length?'<button class="v4-link" onclick="PLAN_SHOW_DONE=!PLAN_SHOW_DONE;refreshPlanning()">'+(PLAN_SHOW_DONE?'Masquer':'Voir')+' '+done.length+' terminée(s)</button>'+(PLAN_SHOW_DONE?done.map(e=>v4Row(e)).join(''):''):'')+'</section>'+pubSection;
 }
 function v4Home(){
   const el=g('pg-home'),week=planWeek(),sel=selectedPlanDay(week);
